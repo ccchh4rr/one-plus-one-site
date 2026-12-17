@@ -308,14 +308,14 @@
           >
           <h2 id="planner-heading">我的江苏行程</h2>
           <p>
-            按打算游玩的顺序选城市，再选旅行天数。复制行程后，就能发给同行的朋友。
+            按打算游玩的顺序选城市，再填写来程城市和出游日期。复制行程后，就能发给同行的朋友。
           </p>
         </div>
 
         <div class="planner-card">
           <div class="planner-selection">
             <h3>把感兴趣的城市加入行程</h3>
-            <p class="planner-help">点击城市添加，再次点击可以移除。选择只保存在当前页面。</p>
+            <p class="planner-help">点击城市添加，再次点击可以移除。城市选择只保存在当前页面，来程城市和日期会写进行程分享。</p>
             <div class="city-choices" aria-label="选择想去的江苏城市">
               <button
                 class="city-choice"
@@ -358,17 +358,63 @@
                 盐城
               </button>
             </div>
-            <label class="duration-field" for="trip-duration"
-              >这趟旅行大约安排
-              <select class="duration-select" id="trip-duration">
-                <option>暂未确定</option>
-                <option>1 天</option>
-                <option>2 天</option>
-                <option>3 天</option>
-                <option>4 天</option>
-                <option>5 天或更久</option>
-              </select>
-            </label>
+            <div class="trip-details">
+              <label class="trip-field" for="origin-city">
+                从哪个城市来？
+                <input
+                  id="origin-city"
+                  name="origin-city"
+                  type="text"
+                  list="origin-city-options"
+                  maxlength="30"
+                  autocomplete="address-level2"
+                  placeholder="选择或输入来程城市"
+                />
+              </label>
+              <datalist id="origin-city-options">
+                <option value="北京"></option>
+                <option value="上海"></option>
+                <option value="杭州"></option>
+                <option value="合肥"></option>
+                <option value="武汉"></option>
+                <option value="广州"></option>
+                <option value="深圳"></option>
+                <option value="成都"></option>
+                <option value="重庆"></option>
+                <option value="西安"></option>
+                <option value="郑州"></option>
+                <option value="济南"></option>
+                <option value="青岛"></option>
+                <option value="天津"></option>
+                <option value="长沙"></option>
+                <option value="南昌"></option>
+                <option value="福州"></option>
+                <option value="厦门"></option>
+                <option value="沈阳"></option>
+                <option value="长春"></option>
+                <option value="哈尔滨"></option>
+                <option value="昆明"></option>
+                <option value="贵阳"></option>
+                <option value="南宁"></option>
+                <option value="兰州"></option>
+                <option value="西宁"></option>
+                <option value="乌鲁木齐"></option>
+                <option value="石家庄"></option>
+                <option value="太原"></option>
+                <option value="呼和浩特"></option>
+                <option value="海口"></option>
+                <option value="香港"></option>
+                <option value="澳门"></option>
+              </datalist>
+              <div class="trip-date-fields">
+                <label class="trip-field" for="trip-start">出发日期
+                  <input id="trip-start" name="trip-start" type="date" />
+                </label>
+                <label class="trip-field" for="trip-end">返程日期
+                  <input id="trip-end" name="trip-end" type="date" />
+                </label>
+              </div>
+            </div>
           </div>
 
           <div class="planner-preview" aria-live="polite" aria-atomic="true">
