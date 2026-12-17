@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f1e9">
+  <title>1 + 1 = 2</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      padding: 1.25rem;
+      place-items: center;
+      color: #172f27;
+      background: radial-gradient(ellipse at 50% 42%, #f9f8ef, #eaece3);
+      font: 1rem/1.5 "Inter", system-ui, "Microsoft YaHei", sans-serif;
+    }
+
+    main {
+      width: min(100%, 46rem);
+      padding: clamp(2.5rem, 9vw, 6rem) clamp(1rem, 5vw, 3rem) 2rem;
+      border: 1px solid #d5dbca;
+      border-radius: 2rem;
+      background: #fcfbf5;
+      box-shadow: 0 1.5rem 4rem #293c2210;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 clamp(1.75rem, 6vw, 3rem);
+      font: 400 clamp(2.5rem, 10vw, 7rem)/1 "Instrument Serif", Georgia, serif;
+      letter-spacing: -0.07em;
+      white-space: nowrap;
+    }
+
+    h1 span {
+      color: #367050;
+    }
+
+    button {
+      min-height: 3rem;
+      padding: 0.6rem 1.25rem;
+      border: 0;
+      border-radius: 999px;
+      color: #fff;
+      background: #23513d;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    button:hover {
+      background: #173c2c;
+    }
+
+    :focus-visible {
+      outline: 2px solid #367050;
+      outline-offset: 4px;
+    }
+
+    input {
+      width: min(100%, 26rem);
+      margin-top: 1rem;
+      padding: 0.5rem;
+      border: 1px solid #788779;
+      border-radius: 0.5rem;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+    }
+
+    #status {
+      min-height: 1.5em;
+      margin: 0.75rem 0 0;
+      color: #3a604c;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>1 + 1 = <span>2</span></h1>
+    <button id="copy-link" type="button" hidden>复制网站链接</button>
+    <div id="manual-copy" hidden>
+      <input id="site-link" type="url" aria-label="网站链接" readonly>
+    </div>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    const copyButton = document.querySelector('#copy-link');
+    const manualCopy = document.querySelector('#manual-copy');
+    const siteLink = document.querySelector('#site-link');
+    const copyStatus = document.querySelector('#status');
+
+    if (location.protocol === 'https:' || location.protocol === 'http:') {
+      const shareUrl = new URL('./', location.href).href;
+      copyButton.hidden = false;
+      copyButton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          manualCopy.hidden = true;
+          copyStatus.textContent = '链接已复制';
+        } catch {
+          siteLink.value = shareUrl;
+          manualCopy.hidden = false;
+          copyStatus.textContent = '请手动复制链接';
+          siteLink.focus();
+          siteLink.select();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
