@@ -107,8 +107,14 @@ function buildItinerary() {
       const date = tripStart.value ? addDays(tripStart.value, index) : "";
       const cities = stops.map((stop) => stop.city);
       const activities = stops.length > 1
-        ? stops.map(({ city }) => `${city}｜${cityMap[city].plans[0].focus}`)
-        : (() => { const { city, visitIndex } = stops[0]; const plans = cityMap[city].plans; return (plans[visitIndex] || plans[plans.length - 1]).activities; })();
+        ? stops.map(({ city }) => `${city}｜${cityMap[city].plans[0].focus}｜美食可选：${cityMap[city].food[0].name}`)
+        : (() => {
+            const { city, visitIndex } = stops[0];
+            const plans = cityMap[city].plans;
+            const plan = plans[visitIndex] || plans[plans.length - 1];
+            const food = cityMap[city].food[visitIndex % cityMap[city].food.length];
+            return [...plan.activities, `美食｜${food.name}：${food.note}`];
+          })();
       const weather = stops.map(({ city }) => weatherByCityDate[`${city}|${date}`]).filter(Boolean);
       return { label: date ? `${formatDate(date)} · 第${index + 1}天` : `第${index + 1}天`, date, cities, activities, weather };
     }), dayCount, hasDateRange,
