@@ -1151,3 +1151,52 @@ summary:focus-visible {
     animation-iteration-count: 1 !important;
   }
 }
+.destination-placeholder {
+  display: flex;
+  min-height: 100%;
+  padding: 1.4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  color: #fffaf0;
+  background: linear-gradient(145deg, #5f806c 5%, #243f3d 90%);
+}
+.destination-placeholder::before {
+  position: absolute;
+  inset: 14% 12% auto auto;
+  width: 7rem;
+  height: 7rem;
+  border: 1px solid #ffffff5a;
+  border-radius: 50%;
+  content: "";
+}
+.destination-placeholder-city { position: relative; z-index: 1; font: 400 2.4rem/1.1 var(--serif); }
+.destination-placeholder-copy { position: relative; z-index: 1; margin-top: 0.3rem; color: #e5eee4; font-size: 0.83rem; }
+.destination-placeholder-xuzhou { background: linear-gradient(145deg, #ad7451, #3e4e45); }
+.destination-placeholder-changzhou { background: linear-gradient(145deg, #a56d51, #344f55); }
+.destination-placeholder-nantong { background: linear-gradient(145deg, #4f8391, #294a58); }
+.destination-placeholder-lianyungang { background: linear-gradient(145deg, #4c7a8d, #203b50); }
+.destination-placeholder-huaian { background: linear-gradient(145deg, #b27b55, #385968); }
+.destination-placeholder-zhenjiang { background: linear-gradient(145deg, #657a63, #31474b); }
+.destination-placeholder-taizhou { background: linear-gradient(145deg, #9b765b, #3d5a58); }
+.destination-placeholder-suqian { background: linear-gradient(145deg, #5c7d70, #765647); }
+.food-section { background: #f3f5ef; }
+.food-city-list { display: flex; margin-top: 1.35rem; padding-bottom: 0.35rem; flex-wrap: wrap; gap: 0.45rem; }
+.food-city-button { min-height: 2.25rem; padding: 0.4rem 0.8rem; border: 1px solid #c8d2c8; border-radius: 999px; color: var(--green-dark); background: transparent; cursor: pointer; font-size: 0.8rem; }
+.food-city-button:hover, .food-city-button[aria-selected="true"] { border-color: var(--green-dark); color: #fffefa; background: var(--green-dark); }
+.food-panel { margin-top: 1.2rem; padding: 1.2rem; border: 1px solid #d5ddd2; border-radius: 0.6rem; background: #fffefa; }
+.food-panel h3 { margin: 0; font: 400 1.65rem/1.2 var(--serif); color: var(--green-dark); }
+.food-items { display: grid; margin-top: 0.9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.food-item { padding: 0.9rem; border: 1px solid #e1e6de; border-radius: 0.4rem; background: #fbfcf8; }
+.food-item h4 { margin: 0; color: var(--ink); font-size: 0.95rem; }
+.food-item p { min-height: 3.3rem; margin: 0.42rem 0 0.75rem; color: var(--muted); font-size: 0.78rem; line-height: 1.65; }
+.food-item a { color: #8c5734; font-size: 0.75rem; text-underline-offset: 0.18em; }
+.food-source-note { margin: 1rem 0 0; color: #6e7a70; font-size: 0.72rem; line-height: 1.65; }
+.weather-summary { margin-top: 0.9rem; padding: 0.7rem 0.85rem; border-left: 3px solid #b77c52; color: #66746a; background: #f5f7f1; font-size: 0.76rem; line-height: 1.7; }
+.weather-itinerary-note { color: #8c5734 !important; }
+@media (max-width: 760px) {
+  .food-items { grid-template-columns: 1fr; }
+  .food-item p { min-height: 0; }
+  .food-panel { padding: 0.9rem; }
+}
+.destination-placeholder { width: 100%; min-height: 0; height: 100%; box-sizing: border-box; }
