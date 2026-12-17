@@ -1,119 +1,541 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f2f1e9">
-  <title>1 + 1 = 2</title>
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f7f3" />
+    <meta
+      name="description"
+      content="从古城、园林到湖山与海岸，发现江苏旅行灵感，挑选想去的城市，计划一趟属于自己的江苏之行。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="游江苏 · 下一程，到江苏" />
+    <meta
+      property="og:description"
+      content="看园林、逛古城、亲近湖山与海岸。选一座心动的城市，开始计划你的江苏旅行。"
+    />
+    <meta
+      property="og:image"
+      content="https://ccchh4rr.github.io/one-plus-one-site/assets/zhouzhuang.webp"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23234438'/%3E%3Ctext%20x='50%25'%20y='66%25'%20text-anchor='middle'%20fill='%23f8f7f3'%20font-size='42'%3E%E6%B1%9F%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preload" as="image" href="assets/zhouzhuang.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="site.css" />
+    <title>游江苏 · 下一程，到江苏</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
 
-    body {
-      display: grid;
-      min-height: 100vh;
-      min-height: 100svh;
-      margin: 0;
-      padding: 1.25rem;
-      place-items: center;
-      color: #172f27;
-      background: radial-gradient(ellipse at 50% 42%, #f9f8ef, #eaece3);
-      font: 1rem/1.5 "Inter", system-ui, "Microsoft YaHei", sans-serif;
-    }
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="wordmark" href="#top" aria-label="游江苏，返回首页">
+          <span class="wordmark-mark" aria-hidden="true">江</span>
+          <span class="wordmark-copy"><strong>游江苏</strong><small>从心动的城市开始</small></span>
+        </a>
+        <nav class="main-nav" aria-label="主导航">
+          <a href="#destinations">目的地</a>
+          <a href="#heritage">水韵江苏</a>
+          <a href="#planner">规划行程</a>
+          <button class="share-button" type="button" data-share-site>
+            分享 <span aria-hidden="true">↗</span>
+          </button>
+        </nav>
+      </div>
+    </header>
 
-    main {
-      width: min(100%, 46rem);
-      padding: clamp(2.5rem, 9vw, 6rem) clamp(1rem, 5vw, 3rem) 2rem;
-      border: 1px solid #d5dbca;
-      border-radius: 2rem;
-      background: #fcfbf5;
-      box-shadow: 0 1.5rem 4rem #293c2210;
-      text-align: center;
-    }
+    <main id="main-content">
+      <section class="hero" id="top" aria-labelledby="hero-heading">
+        <div class="hero-inner">
+          <span class="eyebrow"
+            ><span class="eyebrow-mark" aria-hidden="true"></span>中国 · 江苏</span
+          >
+          <h1 id="hero-heading">看见风景，<br /><span>走进江苏。</span></h1>
+          <p class="hero-intro">
+            从江南园林与古城街巷，到湖岸山色与黄海湿地，循着一座城的风景，慢慢认识江苏。
+          </p>
+          <div class="hero-actions">
+            <a class="button-light" href="#destinations"
+              >发现想去的地方 <span aria-hidden="true">↗</span></a
+            >
+            <a class="hero-link" href="#planner">规划我的行程 <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <span class="hero-caption">周庄水巷 · 江苏昆山</span>
+      </section>
 
-    h1 {
-      margin: 0 0 clamp(1.75rem, 6vw, 3rem);
-      font: 400 clamp(2.5rem, 10vw, 7rem)/1 "Instrument Serif", Georgia, serif;
-      letter-spacing: -0.07em;
-      white-space: nowrap;
-    }
+      <div class="intro-band">
+        <p class="intro-band-title">一城一味，一路一景。</p>
+        <p class="intro-band-copy">
+          无论从哪里出发，都可以从一座心动的城市开始，把古典园林、运河街巷、湖光山色和海岸湿地，慢慢排进旅程。
+        </p>
+      </div>
 
-    h1 span {
-      color: #367050;
-    }
+      <section class="section" id="destinations" aria-labelledby="destinations-heading">
+        <div class="section-heading">
+          <div class="section-heading-copy">
+            <span class="eyebrow"
+              ><span class="eyebrow-mark" aria-hidden="true"></span>目的地灵感</span
+            >
+            <h2 id="destinations-heading">挑一座心动的城</h2>
+            <p class="section-lede">
+              古城、园林、湖泊、海岸。按喜欢的风景筛选，也可以把想去的城市加入行程。
+            </p>
+          </div>
+        </div>
 
-    button {
-      min-height: 3rem;
-      padding: 0.6rem 1.25rem;
-      border: 0;
-      border-radius: 999px;
-      color: #fff;
-      background: #23513d;
-      cursor: pointer;
-      font: inherit;
-    }
+        <ul class="filter-list" aria-label="按旅行风景筛选">
+          <li>
+            <button class="filter-button" type="button" data-filter="all" aria-pressed="true">
+              全部
+            </button>
+          </li>
+          <li>
+            <button class="filter-button" type="button" data-filter="city" aria-pressed="false">
+              古城街巷
+            </button>
+          </li>
+          <li>
+            <button class="filter-button" type="button" data-filter="water" aria-pressed="false">
+              园林水乡
+            </button>
+          </li>
+          <li>
+            <button class="filter-button" type="button" data-filter="nature" aria-pressed="false">
+              湖山海岸
+            </button>
+          </li>
+        </ul>
 
-    button:hover {
-      background: #173c2c;
-    }
+        <div class="destination-grid">
+          <article class="destination-card" data-categories="city nature" data-city="南京">
+            <div class="destination-image-wrap">
+              <img
+                src="assets/nanjing-mausoleum.webp"
+                alt="南京中山陵正门与石阶"
+                width="1600"
+                height="1067"
+                loading="lazy"
+              /><span class="destination-label">江畔名城</span>
+            </div>
+            <div class="destination-meta">
+              <h3>南京</h3>
+              <span>古都 · 城市漫步</span>
+            </div>
+            <p>沿着城墙与街巷，感受一座古都与长江相伴的城市日常。</p>
+            <div class="destination-actions">
+              <a
+                href="https://map.baidu.com/search/南京旅游/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="在地图中探索南京"
+                >探索南京 ↗</a
+              >
+              <button type="button" data-add-city="南京" aria-pressed="false">＋ 加入行程</button>
+            </div>
+          </article>
 
-    :focus-visible {
-      outline: 2px solid #367050;
-      outline-offset: 4px;
-    }
+          <article class="destination-card" data-categories="city water" data-city="苏州">
+            <div class="destination-image-wrap">
+              <img
+                src="assets/suzhou-garden.webp"
+                alt="苏州留园中的太湖石与园林树木"
+                width="1600"
+                height="1200"
+                loading="lazy"
+              /><span class="destination-label">园林水巷</span>
+            </div>
+            <div class="destination-meta">
+              <h3>苏州</h3>
+              <span>古典园林 · 水乡</span>
+            </div>
+            <p>园林、河巷与小桥相映，让脚步随着水乡的节奏慢下来。</p>
+            <div class="destination-actions">
+              <a
+                href="https://map.baidu.com/search/苏州园林水乡/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="在地图中探索苏州"
+                >探索苏州 ↗</a
+              >
+              <button type="button" data-add-city="苏州" aria-pressed="false">＋ 加入行程</button>
+            </div>
+          </article>
 
-    input {
-      width: min(100%, 26rem);
-      margin-top: 1rem;
-      padding: 0.5rem;
-      border: 1px solid #788779;
-      border-radius: 0.5rem;
-      color: inherit;
-      background: transparent;
-      font: inherit;
-    }
+          <article class="destination-card" data-categories="water nature" data-city="无锡">
+            <div class="destination-image-wrap">
+              <img
+                src="assets/wuxi-taihu-blossoms.webp"
+                alt="无锡太湖长春桥及盛开的樱花"
+                width="980"
+                height="605"
+                loading="lazy"
+              /><span class="destination-label">太湖花影</span>
+            </div>
+            <div class="destination-meta">
+              <h3>无锡</h3>
+              <span>太湖 · 湖岸风景</span>
+            </div>
+            <p>在太湖与湖岸风景间，给旅程留一点从容散步的时间。</p>
+            <div class="destination-actions">
+              <a
+                href="https://map.baidu.com/search/无锡太湖旅游/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="在地图中探索无锡"
+                >探索无锡 ↗</a
+              >
+              <button type="button" data-add-city="无锡" aria-pressed="false">＋ 加入行程</button>
+            </div>
+          </article>
 
-    #status {
-      min-height: 1.5em;
-      margin: 0.75rem 0 0;
-      color: #3a604c;
-      font-size: 0.875rem;
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>1 + 1 = <span>2</span></h1>
-    <button id="copy-link" type="button" hidden>复制网站链接</button>
-    <div id="manual-copy" hidden>
-      <input id="site-link" type="url" aria-label="网站链接" readonly>
+          <article class="destination-card" data-categories="city water" data-city="扬州">
+            <div class="destination-image-wrap">
+              <img
+                src="assets/yangzhou-bridge.webp"
+                alt="扬州瘦西湖五亭桥倒映湖面的景致"
+                width="1600"
+                height="1200"
+                loading="lazy"
+              /><span class="destination-label">运河古城</span>
+            </div>
+            <div class="destination-meta">
+              <h3>扬州</h3>
+              <span>运河 · 老城街巷</span>
+            </div>
+            <p>沿着运河与老街闲逛，在园林、巷陌与日常烟火中感受古城。</p>
+            <div class="destination-actions">
+              <a
+                href="https://map.baidu.com/search/扬州古城旅游/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="在地图中探索扬州"
+                >探索扬州 ↗</a
+              >
+              <button type="button" data-add-city="扬州" aria-pressed="false">＋ 加入行程</button>
+            </div>
+          </article>
+
+          <article class="destination-card" data-categories="nature" data-city="盐城">
+            <div
+              class="destination-image-wrap wetland-image"
+              role="img"
+              aria-label="盐城黄海湿地的风景示意图"
+            >
+              <span class="destination-label">黄海湿地 · 风景示意</span>
+            </div>
+            <div class="destination-meta">
+              <h3>盐城</h3>
+              <span>黄海海岸 · 湿地自然</span>
+            </div>
+            <p>走近黄海海岸与候鸟湿地，感受辽阔、宁静的江苏自然风光。</p>
+            <div class="destination-actions">
+              <a
+                href="https://map.baidu.com/search/盐城黄海湿地旅游/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="在地图中探索盐城"
+                >探索盐城 ↗</a
+              >
+              <button type="button" data-add-city="盐城" aria-pressed="false">＋ 加入行程</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="heritage-panel" id="heritage" aria-labelledby="heritage-heading">
+        <div class="heritage-inner">
+          <div>
+            <span class="eyebrow"
+              ><span class="eyebrow-mark" aria-hidden="true"></span>水韵江苏 · 世界遗产</span
+            >
+            <h2 id="heritage-heading">在江苏，<br />读懂一方水土</h2>
+            <p>水脉串起古城与园林，也延伸到海岸湿地。沿途遇见的风景，都是认识江苏的入口。</p>
+          </div>
+          <div class="heritage-list">
+            <article class="heritage-item">
+              <span class="heritage-symbol" aria-hidden="true">园</span>
+              <div>
+                <h3>苏州古典园林</h3>
+                <p>园林、池水与建筑相映，诉说江南的造园艺术。</p>
+                <a
+                  href="https://whc.unesco.org/en/list/813/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >联合国教科文组织世界遗产资料 ↗</a
+                >
+              </div>
+            </article>
+            <article class="heritage-item">
+              <span class="heritage-symbol" aria-hidden="true">河</span>
+              <div>
+                <h3>大运河与沿岸古城</h3>
+                <p>顺着运河水脉，走进扬州等城市的街巷与日常。</p>
+                <a
+                  href="https://whc.unesco.org/en/list/1443/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >联合国教科文组织世界遗产资料 ↗</a
+                >
+              </div>
+            </article>
+            <article class="heritage-item">
+              <span class="heritage-symbol" aria-hidden="true">潮</span>
+              <div>
+                <h3>盐城黄海湿地</h3>
+                <p>辽阔海岸与迁徙候鸟，铺展出自然的另一面。</p>
+                <a
+                  href="https://whc.unesco.org/en/list/1606/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >联合国教科文组织世界遗产资料 ↗</a
+                >
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section planner-section" id="planner" aria-labelledby="planner-heading">
+        <div class="planner-heading">
+          <span class="eyebrow"
+            ><span class="eyebrow-mark" aria-hidden="true"></span>我的旅行灵感</span
+          >
+          <h2 id="planner-heading">选好城市，开始计划</h2>
+          <p>
+            把想去的地方放在一起，生成一份可以复制分享的旅行草稿。实际游玩顺序与停留时间，可按出发地和个人安排调整。
+          </p>
+        </div>
+
+        <div class="planner-card">
+          <div class="planner-selection">
+            <h3>把感兴趣的城市加入行程</h3>
+            <p class="planner-help">点击城市添加，再次点击可以移除。选择只保存在当前页面。</p>
+            <div class="city-choices" aria-label="选择想去的江苏城市">
+              <button
+                class="city-choice"
+                type="button"
+                data-city-choice="南京"
+                aria-pressed="false"
+              >
+                南京
+              </button>
+              <button
+                class="city-choice"
+                type="button"
+                data-city-choice="苏州"
+                aria-pressed="false"
+              >
+                苏州
+              </button>
+              <button
+                class="city-choice"
+                type="button"
+                data-city-choice="无锡"
+                aria-pressed="false"
+              >
+                无锡
+              </button>
+              <button
+                class="city-choice"
+                type="button"
+                data-city-choice="扬州"
+                aria-pressed="false"
+              >
+                扬州
+              </button>
+              <button
+                class="city-choice"
+                type="button"
+                data-city-choice="盐城"
+                aria-pressed="false"
+              >
+                盐城
+              </button>
+            </div>
+            <label class="duration-field" for="trip-duration"
+              >这趟旅行大约安排
+              <select class="duration-select" id="trip-duration">
+                <option>暂未确定</option>
+                <option>2 天</option>
+                <option>3 天</option>
+                <option>4 天</option>
+                <option>5 天或更久</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="planner-preview" aria-live="polite" aria-atomic="true">
+            <span class="eyebrow"
+              ><span class="eyebrow-mark" aria-hidden="true"></span>我的旅行草稿</span
+            >
+            <h3>下一程，江苏</h3>
+            <ol class="route-list" id="route-list" hidden></ol>
+            <p class="route-empty" id="route-empty">
+              从喜欢的城市开始。选好以后，就有了一份属于你的江苏旅行灵感。
+            </p>
+            <p class="plan-note" id="plan-note">选择城市后，可复制行程草稿并分享。</p>
+            <button class="button-green" type="button" id="share-plan">复制行程 ↗</button>
+          </div>
+        </div>
+
+        <div class="travel-notes" aria-label="旅行准备入口">
+          <a
+            class="travel-note"
+            href="https://www.12306.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span
+              ><strong>出行前，查询铁路信息</strong><small>前往中国铁路 12306 官方网站</small></span
+            ><span aria-hidden="true">↗</span></a
+          >
+          <a
+            class="travel-note"
+            href="https://weather.cma.cn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><span
+              ><strong>出发前，查看天气预报</strong><small>前往中国气象局天气预报平台</small></span
+            ><span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-heading">
+        <div class="closing-inner">
+          <div>
+            <span class="eyebrow"
+              ><span class="eyebrow-mark" aria-hidden="true"></span>欢迎来江苏</span
+            >
+            <h2 id="closing-heading">下一程，到江苏。</h2>
+            <p>收藏这页，和同行的人一起挑一座心动的城。</p>
+          </div>
+          <button class="button-light" type="button" data-share-site>
+            把这份旅行灵感分享出去 <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>游江苏 · 从心动的城市开始</p>
+        <details class="image-credits">
+          <summary>图片来源与许可</summary>
+          <ul>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Zhouzhuang_Town_21.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                >周庄水乡</a
+              >
+              · EditQ ·
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >CC BY-SA 4.0</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Sun_Yat-sen_Mausoleum_-_54400198691.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                >南京中山陵</a
+              >
+              · xiquinhosilva ·
+              <a
+                href="https://creativecommons.org/licenses/by/2.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >CC BY 2.0</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Lingering_Garden_-_%E7%9F%B3%E6%9E%97%E5%B0%8F%E9%99%A2%E6%99%9A%E7%BF%A0%E5%B3%B0_20220904.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                >苏州留园</a
+              >
+              · 颐园居 ·
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >CC BY-SA 4.0</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:The_Five_Pavilion_bridge.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                >扬州五亭桥</a
+              >
+              · Gisling ·
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >CC BY-SA 4.0</a
+              >
+            </li>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Wuxi_Taihu_lake_Changchun_bridge.jpg"
+                target="_blank"
+                rel="noopener noreferrer"
+                >无锡太湖长春桥与樱花</a
+              >
+              · 2009/Synyan, 2014/藍風攝影 ·
+              <a
+                href="https://creativecommons.org/licenses/by-sa/3.0/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >CC BY-SA 3.0</a
+              >
+            </li>
+          </ul>
+          <p>
+            照片已裁切、缩放并转换为 WebP 格式。周庄、苏州与扬州照片的修改版本按 CC BY-SA 4.0
+            许可提供，无锡照片的修改版本按 CC BY-SA 3.0 许可提供。盐城湿地景色为风景示意图。
+          </p>
+        </details>
+      </div>
+    </footer>
+
+    <div
+      class="site-status"
+      id="site-status"
+      role="status"
+      aria-live="polite"
+      data-visible="false"
+    ></div>
+    <div class="copy-fallback" id="copy-fallback" hidden>
+      <section
+        class="copy-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="copy-heading"
+        aria-describedby="copy-help"
+      >
+        <h2 id="copy-heading">分享旅行灵感</h2>
+        <p id="copy-help">复制下面的文字，发给同行的朋友。</p>
+        <textarea
+          id="share-text"
+          rows="4"
+          aria-label="要分享的网页链接或行程草稿"
+          readonly
+        ></textarea>
+        <button class="button-green" id="close-copy-fallback" type="button">完成</button>
+      </section>
     </div>
-    <p id="status" role="status"></p>
-  </main>
-  <script>
-    const copyButton = document.querySelector('#copy-link');
-    const manualCopy = document.querySelector('#manual-copy');
-    const siteLink = document.querySelector('#site-link');
-    const copyStatus = document.querySelector('#status');
 
-    if (location.protocol === 'https:' || location.protocol === 'http:') {
-      const shareUrl = new URL('./', location.href).href;
-      copyButton.hidden = false;
-      copyButton.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          manualCopy.hidden = true;
-          copyStatus.textContent = '链接已复制';
-        } catch {
-          siteLink.value = shareUrl;
-          manualCopy.hidden = false;
-          copyStatus.textContent = '请手动复制链接';
-          siteLink.focus();
-          siteLink.select();
-        }
-      });
-    }
-  </script>
-</body>
+    <script src="site.js" defer></script>
+  </body>
 </html>
