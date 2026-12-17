@@ -670,6 +670,9 @@ summary:focus-visible {
   color: #6e7a70;
   font-size: 0.71rem;
 }
+.transport-button {
+  margin-top: 0.9rem;
+}
 .route-empty {
   margin: 0.85rem 0 1.1rem;
   color: #617067;

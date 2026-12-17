@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#234438" />
+    <meta
+      name="description"
+      content="查看江苏旅行的火车或飞机建议到达时间，以及景点之间的距离和交通预留。"
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23234438'/%3E%3Ctext x='50%25' y='66%25' text-anchor='middle' fill='%23f8f7f3' font-size='42'%3E江%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="transport.css" />
+    <title>交通到达安排 · 游江苏</title>
+  </head>
+  <body>
+    <header class="transport-header">
+      <a class="transport-back" href="index.html#planner">← 返回修改行程</a>
+      <span class="transport-brand">游江苏 · 交通安排</span>
+    </header>
+
+    <main class="transport-main">
+      <section class="transport-intro" aria-labelledby="transport-title">
+        <span class="transport-eyebrow">只看抵达时间与交通距离</span>
+        <h1 id="transport-title">火车或飞机，<br /><span>什么时候到江苏？</span></h1>
+        <p>
+          这里单独整理抵达时间建议、进城缓冲和景点之间的交通距离，让每天的时间安排更从容。
+        </p>
+      </section>
+
+      <section class="transport-summary" id="transport-summary" aria-live="polite">
+        <p id="summary-route">正在读取你的行程……</p>
+        <p id="summary-dates"></p>
+      </section>
+
+      <section class="arrival-section" aria-labelledby="arrival-heading">
+        <div class="section-heading">
+          <span class="transport-eyebrow">抵达方式</span>
+          <h2 id="arrival-heading">选择火车或飞机</h2>
+          <p>下面是按首日安排推算的建议抵达时间。实时车次和航班请以官方查询结果为准。</p>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="选择抵达方式">
+          <button class="mode-button" type="button" role="tab" data-mode="train" aria-selected="true">火车</button>
+          <button class="mode-button" type="button" role="tab" data-mode="plane" aria-selected="false">飞机</button>
+        </div>
+
+        <article class="arrival-card" id="arrival-card" aria-live="polite">
+          <div class="arrival-card-top">
+            <span class="arrival-icon" id="arrival-icon" aria-hidden="true">铁</span>
+            <div>
+              <p class="arrival-label" id="arrival-label">火车建议</p>
+              <h3 id="arrival-window">建议 08:00–09:00 到站</h3>
+            </div>
+          </div>
+          <dl class="arrival-details">
+            <div>
+              <dt>到达位置</dt>
+              <dd id="arrival-point">南京南站</dd>
+            </div>
+            <div>
+              <dt>进城与换乘</dt>
+              <dd id="arrival-transfer">到景点的市内交通时间</dd>
+            </div>
+          </dl>
+          <p class="arrival-note" id="arrival-note"></p>
+          <a class="official-link" id="official-link" href="https://www.12306.cn/" target="_blank" rel="noopener noreferrer">查询实时车次 ↗</a>
+        </article>
+      </section>
+
+      <section class="distance-section" aria-labelledby="distance-heading">
+        <div class="section-heading">
+          <span class="transport-eyebrow">路上预留时间</span>
+          <h2 id="distance-heading">景点之间有多远？</h2>
+          <p>距离为规划参考。景区面积、天气、节假日和实时路况都会影响实际用时。</p>
+        </div>
+        <div class="distance-list" id="distance-list"></div>
+      </section>
+
+      <section class="timing-section" aria-labelledby="timing-heading">
+        <span class="transport-eyebrow">当天安排提醒</span>
+        <h2 id="timing-heading">把时间留给路上</h2>
+        <ul class="timing-list" id="timing-list"></ul>
+      </section>
+
+      <section class="transport-footer-actions">
+        <a class="transport-primary-link" href="https://www.12306.cn/" target="_blank" rel="noopener noreferrer">打开 12306 查实时车次 ↗</a>
+        <a class="transport-secondary-link" href="https://www.caac.gov.cn/" target="_blank" rel="noopener noreferrer">查看民航官方信息 ↗</a>
+        <a class="transport-secondary-link" href="index.html#planner">返回行程规划</a>
+      </section>
+    </main>
+
+    <footer class="transport-site-footer">游江苏 · 出发前请再次核对车次、航班、景点开放时间和天气</footer>
+    <script src="transport.js" defer></script>
+  </body>
+</html>

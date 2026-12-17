@@ -1,0 +1,382 @@
+:root {
+  color-scheme: light;
+  --paper: #f5f6f1;
+  --ink: #19332a;
+  --muted: #64746b;
+  --green: #234438;
+  --line: #d7dfd7;
+  --warm: #d58e61;
+  --serif: "Instrument Serif", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --sans: Inter, "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1rem/1.7 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--warm);
+  outline-offset: 4px;
+}
+
+.transport-header {
+  display: flex;
+  width: min(100% - 3rem, 72rem);
+  min-height: 4.8rem;
+  margin-inline: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.transport-back,
+.transport-brand {
+  color: var(--green);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.transport-back:hover,
+.official-link:hover,
+.transport-footer-actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.transport-brand {
+  color: var(--muted);
+}
+
+.transport-main {
+  width: min(100% - 3rem, 72rem);
+  margin-inline: auto;
+  padding-block: clamp(3rem, 8vw, 6.5rem);
+}
+
+.transport-intro {
+  max-width: 46rem;
+}
+
+.transport-eyebrow {
+  display: inline-flex;
+  color: #738579;
+  font-size: 0.76rem;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+}
+
+.transport-intro h1 {
+  margin: 0.8rem 0 1rem;
+  font: 400 clamp(3.2rem, 7vw, 6.3rem) / 1.08 var(--serif);
+  letter-spacing: -0.055em;
+}
+
+.transport-intro h1 span {
+  color: #a86646;
+}
+
+.transport-intro > p {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.transport-summary {
+  display: flex;
+  margin-top: 2rem;
+  padding: 1rem 1.15rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fffefa;
+}
+
+.transport-summary p {
+  margin: 0;
+  color: var(--green);
+  font-size: 0.84rem;
+}
+
+.transport-summary p + p {
+  color: var(--muted);
+}
+
+.arrival-section,
+.distance-section,
+.timing-section {
+  margin-top: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.section-heading {
+  max-width: 42rem;
+}
+
+.section-heading h2,
+.timing-section h2 {
+  margin: 0.55rem 0 0.45rem;
+  font: 400 clamp(2.4rem, 5vw, 4rem) / 1.15 var(--serif);
+  letter-spacing: -0.05em;
+}
+
+.section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.mode-switch {
+  display: flex;
+  margin-top: 1.5rem;
+  gap: 0.45rem;
+}
+
+.mode-button {
+  min-height: 2.7rem;
+  padding: 0.5rem 1.2rem;
+  border: 1px solid #b9c9bc;
+  border-radius: 999px;
+  color: var(--green);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.mode-button[aria-selected="true"] {
+  border-color: var(--green);
+  color: white;
+  background: var(--green);
+}
+
+.arrival-card {
+  max-width: 53rem;
+  margin-top: 0.8rem;
+  padding: clamp(1.35rem, 3.5vw, 2.35rem);
+  border: 1px solid #d5dfd4;
+  border-radius: 0.75rem;
+  background: #e8eee6;
+}
+
+.arrival-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.arrival-icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid #9fb4a3;
+  border-radius: 50%;
+  color: #a86646;
+  font: 1.25rem var(--serif);
+}
+
+.arrival-label {
+  margin: 0;
+  color: #718174;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+}
+
+.arrival-card h3 {
+  margin: 0.12rem 0 0;
+  color: var(--green);
+  font-size: clamp(1.3rem, 3vw, 1.8rem);
+}
+
+.arrival-details {
+  display: grid;
+  margin: 1.5rem 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.arrival-details div {
+  padding-top: 0.8rem;
+  border-top: 1px solid #c8d4c8;
+}
+
+.arrival-details dt {
+  color: #728176;
+  font-size: 0.72rem;
+}
+
+.arrival-details dd {
+  margin: 0.25rem 0 0;
+  color: var(--green);
+  font-size: 0.9rem;
+}
+
+.arrival-note {
+  margin: 1rem 0 0;
+  color: #5f6e64;
+  font-size: 0.78rem;
+}
+
+.official-link {
+  display: inline-block;
+  margin-top: 0.7rem;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.distance-list {
+  display: grid;
+  margin-top: 1.4rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.distance-card {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fffefa;
+}
+
+.distance-card h3 {
+  margin: 0;
+  color: var(--green);
+  font: 400 1.45rem/1.3 var(--serif);
+}
+
+.distance-card ul,
+.timing-list {
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+  color: #5f6e64;
+  font-size: 0.8rem;
+}
+
+.distance-card li + li {
+  margin-top: 0.35rem;
+}
+
+.distance-card.intercity {
+  border-color: #e2c6af;
+  background: #fbf3eb;
+}
+
+.distance-card.intercity h3 {
+  color: #8e5c3e;
+}
+
+.timing-section {
+  padding: clamp(1.35rem, 3.5vw, 2.35rem);
+  border-radius: 0.75rem;
+  color: white;
+  background: var(--green);
+}
+
+.timing-section .transport-eyebrow {
+  color: #c9d4c8;
+}
+
+.timing-section h2 {
+  margin-top: 0.5rem;
+}
+
+.timing-list {
+  margin-top: 1rem;
+  padding-left: 1.2rem;
+  color: #e3e9df;
+}
+
+.timing-list li + li {
+  margin-top: 0.45rem;
+}
+
+.transport-footer-actions {
+  display: flex;
+  margin-top: 2.2rem;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.1rem;
+  align-items: center;
+}
+
+.transport-footer-actions a {
+  color: var(--green);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.transport-primary-link {
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  color: white !important;
+  background: var(--green);
+  font-weight: 650;
+}
+
+.transport-site-footer {
+  padding: 1.4rem max(1.5rem, calc((100vw - 72rem) / 2));
+  color: #758279;
+  background: #e7ece5;
+  font-size: 0.74rem;
+}
+
+@media (max-width: 620px) {
+  .transport-header,
+  .transport-main {
+    width: calc(100% - 2.5rem);
+  }
+
+  .transport-header {
+    min-height: 4.1rem;
+  }
+
+  .transport-brand {
+    font-size: 0.72rem;
+  }
+
+  .transport-intro h1 {
+    font-size: clamp(3rem, 13vw, 4.5rem);
+  }
+
+  .arrival-details,
+  .distance-list {
+    grid-template-columns: 1fr;
+  }
+
+  .transport-summary {
+    display: block;
+  }
+
+  .transport-summary p + p {
+    margin-top: 0.28rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
