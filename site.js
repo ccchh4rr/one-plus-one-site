@@ -7,7 +7,8 @@ const tripDuration = document.querySelector("#trip-duration");
 const siteStatus = document.querySelector("#site-status");
 const copyFallback = document.querySelector("#copy-fallback");
 const shareText = document.querySelector("#share-text");
-let selectedCities = [];
+const selectedCities = [];
+const siteUrl = new URL("./", location.href).href;
 let lastFocusedElement;
 let statusTimer;
 
@@ -32,10 +33,13 @@ function updateRoute() {
   });
 
   cityButtons.forEach((button) => {
-    button.setAttribute(
-      "aria-pressed",
-      String(selectedCities.includes(button.dataset.cityChoice || button.dataset.addCity)),
-    );
+    const city = button.dataset.cityChoice || button.dataset.addCity;
+    const selected = selectedCities.includes(city);
+    button.setAttribute("aria-pressed", String(selected));
+    if (button.dataset.addCity) {
+      button.textContent = selected ? "✓ 已加入" : "＋ 加入行程";
+      button.setAttribute("aria-label", selected ? "从行程移除" + city : "将" + city + "加入行程");
+    }
   });
 
   document.querySelector("#plan-note").textContent =
@@ -78,6 +82,7 @@ cityButtons.forEach((button) => {
 });
 
 tripDuration.addEventListener("change", updateRoute);
+updateRoute();
 
 async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
@@ -92,9 +97,11 @@ async function copyText(text) {
   temporaryInput.style.opacity = "0";
   document.body.append(temporaryInput);
   temporaryInput.select();
-  const copied = document.execCommand("copy");
-  temporaryInput.remove();
-  return copied;
+  try {
+    return document.execCommand("copy");
+  } finally {
+    temporaryInput.remove();
+  }
 }
 
 function openManualCopy(text) {
@@ -129,7 +136,7 @@ async function shareCurrentPage() {
   const shareData = {
     title: "游江苏 · 下一程，到江苏",
     text: "看看江苏的古城、园林、湖山和海岸，挑一座心动的城。",
-    url: location.href,
+    url: siteUrl,
   };
 
   if (navigator.share) {
@@ -163,7 +170,7 @@ document.querySelector("#share-plan").addEventListener("click", async () => {
   }
 
   const duration = tripDuration.value === "暂未确定" ? "时长未定" : tripDuration.value;
-  const draft = `我的江苏旅行草稿（${duration}）\n${selectedCities.join(" → ")}\n参考网站：${location.href}`;
+  const draft = `我的江苏旅行草稿（${duration}）\n${selectedCities.join(" → ")}\n参考网站：${siteUrl}`;
 
   if (await copyOrPrompt(draft)) {
     announce("旅行草稿已复制，可以分享给同行的朋友。");
