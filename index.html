@@ -308,7 +308,7 @@
           >
           <h2 id="planner-heading">我的江苏行程</h2>
           <p>
-            按打算游玩的顺序选城市，再填写来程城市和出游日期。复制行程后，就能发给同行的朋友。
+            选好游玩城市、来程城市和出游日期，点击“一键生成行程”，就能得到逐日安排并复制分享。
           </p>
         </div>
 
@@ -426,8 +426,23 @@
             <p class="route-empty" id="route-empty">
               从喜欢的城市开始。选好以后，就有了一份属于你的江苏旅行灵感。
             </p>
+            <div
+              class="generated-itinerary"
+              id="generated-itinerary"
+              tabindex="-1"
+              aria-label="生成的逐日行程"
+              hidden
+            >
+              <h4 id="itinerary-heading">逐日行程草稿</h4>
+              <p class="itinerary-advice" id="itinerary-advice"></p>
+              <ol class="itinerary-days" id="itinerary-days"></ol>
+              <p class="itinerary-footnote">景点安排供参考，出发前请核对开放时间、预约要求、天气和交通。</p>
+            </div>
             <p class="plan-note" id="plan-note">选择城市后，可复制行程草稿并分享。</p>
-            <button class="button-green" type="button" id="share-plan">复制行程 ↗</button>
+            <div class="planner-actions">
+              <button class="button-green" type="button" data-generate-plan>一键生成行程 ↗</button>
+              <button class="button-outline" type="button" id="share-plan">复制行程 ↗</button>
+            </div>
           </div>
         </div>
 
@@ -462,9 +477,14 @@
             <h2 id="closing-heading">江苏见！</h2>
             <p>把这页发给朋友，一起挑下一站。</p>
           </div>
-          <button class="button-light" type="button" data-share-site>
-            分享网站 <span aria-hidden="true">↗</span>
-          </button>
+          <div class="closing-actions">
+            <button class="button-light" type="button" data-generate-plan>
+              一键生成行程 <span aria-hidden="true">↓</span>
+            </button>
+            <button class="button-light" type="button" data-share-site>
+              分享网站 <span aria-hidden="true">↗</span>
+            </button>
+          </div>
         </div>
       </section>
     </main>

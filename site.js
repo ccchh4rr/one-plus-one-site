@@ -3,6 +3,9 @@ const destinationCards = [...document.querySelectorAll(".destination-card")];
 const cityButtons = [...document.querySelectorAll("[data-city-choice], [data-add-city]")];
 const routeList = document.querySelector("#route-list");
 const routeEmpty = document.querySelector("#route-empty");
+const generatedItinerary = document.querySelector("#generated-itinerary");
+const itineraryAdvice = document.querySelector("#itinerary-advice");
+const itineraryDays = document.querySelector("#itinerary-days");
 const originCity = document.querySelector("#origin-city");
 const tripStart = document.querySelector("#trip-start");
 const tripEnd = document.querySelector("#trip-end");
@@ -13,6 +16,61 @@ const selectedCities = [];
 const siteUrl = new URL("./", location.href).href;
 let lastFocusedElement;
 let statusTimer;
+let hasGeneratedPlan = false;
+let generatedPlan = [];
+
+const cityDayPlans = {
+  南京: [
+    {
+      focus: "钟山风景区与中山陵、老门东、秦淮河畔",
+      activities: ["上午｜钟山风景区与中山陵", "下午｜老门东街区", "傍晚｜秦淮河畔散步"],
+    },
+    {
+      focus: "玄武湖与明城墙周边",
+      activities: ["上午｜玄武湖", "下午｜明城墙周边漫步", "晚间｜市区自由活动"],
+    },
+  ],
+  苏州: [
+    {
+      focus: "留园与山塘街",
+      activities: ["上午｜留园", "下午｜山塘街", "傍晚｜沿河街巷慢行"],
+    },
+    {
+      focus: "苏州古城街巷与园林",
+      activities: ["上午｜平江路街区", "下午｜选择一处园林慢游", "出发前｜核对景点预约与开放信息"],
+    },
+  ],
+  无锡: [
+    {
+      focus: "鼋头渚与南长街",
+      activities: ["上午｜鼋头渚", "下午｜太湖沿岸游览", "晚上｜南长街运河夜景"],
+    },
+    {
+      focus: "惠山古镇与运河片区",
+      activities: ["上午｜惠山古镇", "下午｜古镇周边漫步", "晚间｜市区自由活动"],
+    },
+  ],
+  扬州: [
+    {
+      focus: "瘦西湖与东关街",
+      activities: ["上午｜瘦西湖", "下午｜东关街与老城街巷", "早晨可体验扬州早茶"],
+    },
+    {
+      focus: "扬州园林与运河",
+      activities: ["上午｜选择一处古典园林游览", "下午｜中国大运河博物馆", "出发前｜查询预约与开放信息"],
+    },
+  ],
+  盐城: [
+    {
+      focus: "中华麋鹿园与滨海湿地",
+      activities: ["白天｜中华麋鹿园", "预留时间｜园区内步行观览", "出发前｜查询景区公告与开放信息"],
+    },
+    {
+      focus: "条子泥与黄海湿地",
+      activities: ["白天｜条子泥湿地观景", "按潮汐情况安排观鸟与步行", "出发前｜核对潮汐、天气和开放公告"],
+    },
+  ],
+};
 
 function localDateString(date = new Date()) {
   const year = date.getFullYear();
@@ -33,6 +91,129 @@ function countTripDays(startDate, endDate) {
   };
 
   return Math.round((toUtcDay(endDate) - toUtcDay(startDate)) / 86400000) + 1;
+}
+
+function addDays(dateString, dayOffset) {
+  const [year, month, day] = dateString.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + dayOffset));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+function buildItinerary() {
+  const hasDateRange = Boolean(tripStart.value && tripEnd.value);
+  const dayCount = hasDateRange ? countTripDays(tripStart.value, tripEnd.value) : selectedCities.length;
+
+  if (dayCount > 31) {
+    return { error: "一次最多生成31天的行程，请缩短日期范围后再试。" };
+  }
+
+  const days = Array.from({ length: dayCount }, () => []);
+
+  if (dayCount < selectedCities.length) {
+    let cityIndex = 0;
+    days.forEach((day, index) => {
+      const citiesRemaining = selectedCities.length - cityIndex;
+      const daysRemaining = dayCount - index;
+      const citiesForThisDay = Math.ceil(citiesRemaining / daysRemaining);
+      selectedCities.slice(cityIndex, cityIndex + citiesForThisDay).forEach((city) => {
+        day.push({ city, visitIndex: 0 });
+      });
+      cityIndex += citiesForThisDay;
+    });
+  } else {
+    const daysPerCity = Math.floor(dayCount / selectedCities.length);
+    const extraDays = dayCount % selectedCities.length;
+    let dayIndex = 0;
+
+    selectedCities.forEach((city, cityIndex) => {
+      const cityDays = daysPerCity + (cityIndex < extraDays ? 1 : 0);
+      for (let visitIndex = 0; visitIndex < cityDays; visitIndex += 1) {
+        days[dayIndex].push({ city, visitIndex });
+        dayIndex += 1;
+      }
+    });
+  }
+
+  return {
+    days: days.map((stops, index) => {
+      const date = tripStart.value ? addDays(tripStart.value, index) : "";
+      const cities = stops.map((stop) => stop.city);
+      const activities =
+        stops.length > 1
+          ? stops.map(({ city }) => `${city}｜${cityDayPlans[city][0].focus}`)
+          : (() => {
+              const { city, visitIndex } = stops[0];
+              const plans = cityDayPlans[city];
+              const plan = plans[visitIndex] || {
+                focus: `${city}慢游与自由活动`,
+                activities: ["慢游补充｜回访喜欢的片区，预留休息与交通时间。"],
+              };
+              return plan.activities;
+            })();
+
+      return {
+        label: date ? `${formatDate(date)} · 第${index + 1}天` : `第${index + 1}天`,
+        cities,
+        activities,
+      };
+    }),
+    dayCount,
+    hasDateRange,
+  };
+}
+
+function renderGeneratedItinerary() {
+  const itinerary = buildItinerary();
+  if (itinerary.error) {
+    hasGeneratedPlan = false;
+    generatedPlan = [];
+    generatedItinerary.hidden = true;
+    itineraryDays.replaceChildren();
+    announce(itinerary.error);
+    return false;
+  }
+
+  generatedPlan = itinerary.days;
+  itineraryDays.replaceChildren();
+
+  generatedPlan.forEach((day) => {
+    const dayItem = document.createElement("li");
+    const heading = document.createElement("h5");
+    const activities = document.createElement("ul");
+    heading.textContent = `${day.label}｜${day.cities.join(" → ")}`;
+
+    day.activities.forEach((activity) => {
+      const activityItem = document.createElement("li");
+      activityItem.textContent = activity;
+      activities.append(activityItem);
+    });
+
+    dayItem.append(heading, activities);
+    itineraryDays.append(dayItem);
+  });
+
+  const advice = [];
+  const origin = originCity.value.trim();
+  if (origin) advice.push(`来程城市：${origin}`);
+  if (itinerary.hasDateRange) {
+    advice.push(`已按所选日期安排${itinerary.dayCount}天`);
+  } else if (tripStart.value) {
+    advice.push(`从${formatDate(tripStart.value)}开始，返程日期待定，暂按每座城市一天安排`);
+  } else if (tripEnd.value) {
+    advice.push(`尚未填写出发日期，暂按每座城市一天安排，返程日期为${formatDate(tripEnd.value)}`);
+  } else {
+    advice.push("尚未确定日期，暂按每座城市一天安排");
+  }
+  if (itinerary.dayCount < selectedCities.length) {
+    advice.push(`共${itinerary.dayCount}天安排${selectedCities.length}座城市，行程较紧，建议增加天数或按交通时间调整`);
+  }
+  if (selectedCities.includes("盐城")) {
+    advice.push("盐城湿地景点请另外核对潮汐、天气和景区公告");
+  }
+
+  itineraryAdvice.textContent = `${advice.join("；")}。`;
+  generatedItinerary.hidden = false;
+  return true;
 }
 
 const today = localDateString();
@@ -92,6 +273,15 @@ function updateRoute() {
     planNote.textContent = "城市顺序已选好。填写来程城市和日期后，也会一并写进分享草稿。";
   } else {
     planNote.textContent = "选择城市后，可复制行程草稿并分享。";
+  }
+
+  if (selectedCities.length === 0 && hasGeneratedPlan) {
+    hasGeneratedPlan = false;
+    generatedPlan = [];
+    generatedItinerary.hidden = true;
+    itineraryDays.replaceChildren();
+  } else if (hasGeneratedPlan) {
+    renderGeneratedItinerary();
   }
 }
 
@@ -155,6 +345,23 @@ tripEnd.addEventListener("change", () => {
   updateRoute();
 });
 updateRoute();
+
+document.querySelectorAll("[data-generate-plan]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (selectedCities.length === 0) {
+      announce("先选想去的江苏城市，再生成逐日行程。");
+      document.querySelector("[data-city-choice]").focus();
+      return;
+    }
+
+    hasGeneratedPlan = true;
+    if (!renderGeneratedItinerary()) return;
+
+    generatedItinerary.focus({ preventScroll: true });
+    generatedItinerary.scrollIntoView({ behavior: "smooth", block: "center" });
+    announce("已按城市顺序生成行程，可以复制分享。");
+  });
+});
 
 async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
@@ -253,6 +460,14 @@ document.querySelector("#share-plan").addEventListener("click", async () => {
     if (tripEnd.value) draftLines.push(`返程日期：${formatDate(tripEnd.value)}`);
   }
   draftLines.push(`游玩城市：${selectedCities.join(" → ")}`, `参考网站：${siteUrl}`);
+  if (generatedPlan.length > 0) {
+    draftLines.push("", "逐日安排");
+    generatedPlan.forEach((day) => {
+      draftLines.push(`${day.label}｜${day.cities.join(" → ")}`);
+      day.activities.forEach((activity) => draftLines.push(`  ${activity}`));
+    });
+    draftLines.push("景点开放与交通请出发前核对。");
+  }
   const draft = draftLines.join("\n");
 
   if (await copyOrPrompt(draft)) {
