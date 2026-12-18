@@ -72,7 +72,15 @@
     image.alt = "暂时无法加载大图，可点击下方图片来源。";
   });
   zoom.addEventListener("click", () => setZoom(!scroll.classList.contains("zoomed")));
-  viewer.querySelector("#photo-close").addEventListener("click", () => viewer.close());
+  const close = viewer.querySelector("#photo-close");
+  close.addEventListener("click", () => viewer.close());
+  // A quick tap following a swipe can lack a synthesized click on touch screens.
+  close.addEventListener("touchend", event => {
+    const point = event.changedTouches[0];
+    if (event.touches.length || document.elementFromPoint(point.clientX, point.clientY) !== close) return;
+    event.preventDefault();
+    viewer.close();
+  }, { passive: false });
   viewer.querySelector("#photo-prev").addEventListener("click", () => show(index - 1));
   viewer.querySelector("#photo-next").addEventListener("click", () => show(index + 1));
   viewer.addEventListener("click", event => {
