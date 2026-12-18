@@ -146,7 +146,18 @@ function renderGeneratedItinerary() {
     heading.textContent = `${day.label}｜${day.cities.join(" → ")}`;
     day.activities.forEach((activity) => { const item = document.createElement("li"); item.textContent = activity; activities.append(item); });
     day.weather.forEach((entry) => { const item = document.createElement("li"); item.className = "weather-itinerary-note"; item.textContent = `天气｜${entry.city || ""}${weatherText(entry)}。${weatherAdvice(entry)}`; activities.append(item); });
-    dayItem.append(heading, activities); itineraryDays.append(dayItem);
+    dayItem.append(heading, activities);
+    if (window.HTMLDialogElement?.prototype.showModal) {
+      day.cities.forEach(city => {
+        const galleryButton = document.createElement("button");
+        galleryButton.type = "button";
+        galleryButton.dataset.viewCity = city;
+        galleryButton.setAttribute("aria-haspopup", "dialog");
+        galleryButton.textContent = "查看" + city + "实景图集 ↗";
+        dayItem.append(galleryButton);
+      });
+    }
+    itineraryDays.append(dayItem);
   });
   const advice = [];
   const origin = originCity.value.trim();

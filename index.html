@@ -23,7 +23,7 @@
       href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23234438'/%3E%3Ctext%20x='50%25'%20y='66%25'%20text-anchor='middle'%20fill='%23f8f7f3'%20font-size='42'%3E%E6%B1%9F%3C/text%3E%3C/svg%3E"
     />
     <link rel="preload" as="image" href="assets/zhouzhuang.webp" fetchpriority="high" />
-    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="site.css?v=gallery1" />
     <title>游江苏 · 下一程，到江苏</title>
   </head>
   <body>
@@ -82,7 +82,7 @@
             >
             <h2 id="destinations-heading">挑一座心动的城</h2>
             <p class="section-lede">
-              古城、园林、湖泊、海岸。按喜欢的风景筛选，也可以把想去的城市加入行程。
+              江苏 13 城，39 张实景照片。点击照片放大看细节，选好喜欢的城市就能加入行程。
             </p>
           </div>
         </div>
@@ -112,14 +112,19 @@
 
         <div class="destination-grid">
           <article class="destination-card" data-categories="city nature" data-city="南京">
-            <div class="destination-image-wrap">
-              <img
-                src="assets/nanjing-mausoleum.webp"
-                alt="南京中山陵正门与石阶"
-                width="1600"
-                height="1067"
-                loading="lazy"
-              /><span class="destination-label">江畔名城</span>
+            <div class="city-gallery" role="group" aria-label="南京实景图集">
+              <a href="assets/nanjing-mausoleum.webp" data-credit="credit-nanjing-mausoleum" data-caption="沿石阶向上看，三座拱门托起蓝色琉璃瓦顶，两侧林木映出陵门的中轴线。" aria-label="放大查看南京 · 中山陵">
+                <img src="assets/gallery/nanjing-1-small.webp" alt="中山陵" width="800" height="600" loading="lazy" decoding="async" />
+                <span>中山陵</span>
+              </a>
+              <a href="assets/gallery/nanjing-2.webp" data-credit="credit-nanjing-2" data-caption="从高处俯瞰秦淮河畔，沿街灯火勾勒出一层层屋脊。入夜后，能看到街巷在暖光里交汇。" aria-label="放大查看南京 · 夫子庙夜景">
+                <img src="assets/gallery/nanjing-2-small.webp" alt="夫子庙夜景" width="400" height="266" loading="lazy" decoding="async" />
+                <span>夫子庙夜景</span>
+              </a>
+              <a href="assets/gallery/nanjing-3.webp" data-credit="credit-nanjing-3" data-caption="隔着开阔的湖面远眺紫金山，近岸树影、远岸绿带与山脊依次展开。" aria-label="放大查看南京 · 玄武湖">
+                <img src="assets/gallery/nanjing-3-small.webp" alt="玄武湖" width="400" height="266" loading="lazy" decoding="async" />
+                <span>玄武湖</span>
+              </a>
             </div>
             <div class="destination-meta">
               <h3>南京</h3>
@@ -139,14 +144,19 @@
           </article>
 
           <article class="destination-card" data-categories="city water" data-city="苏州">
-            <div class="destination-image-wrap">
-              <img
-                src="assets/suzhou-garden.webp"
-                alt="苏州留园中的太湖石与园林树木"
-                width="1600"
-                height="1200"
-                loading="lazy"
-              /><span class="destination-label">园林水巷</span>
+            <div class="city-gallery" role="group" aria-label="苏州实景图集">
+              <a href="assets/suzhou-garden.webp" data-credit="credit-suzhou-garden" data-caption="在石林小院，看看太湖石的孔洞、曲折的树干和背后的窗格怎样叠成一幅画。" aria-label="放大查看苏州 · 留园">
+                <img src="assets/gallery/suzhou-1-small.webp" alt="留园" width="800" height="600" loading="lazy" decoding="async" />
+                <span>留园</span>
+              </a>
+              <a href="assets/zhouzhuang.webp" data-credit="credit-zhouzhuang" data-caption="站在桥上沿水巷望去，两岸民居紧贴河道，木窗和屋檐几乎伸到水面上。" aria-label="放大查看苏州 · 周庄古镇">
+                <img src="assets/gallery/suzhou-2-small.webp" alt="周庄古镇" width="400" height="266" loading="lazy" decoding="async" />
+                <span>周庄古镇</span>
+              </a>
+              <a href="assets/gallery/suzhou-3.webp" data-credit="credit-suzhou-3" data-caption="从空中顺着运河找桥梁和转弯的河道，能看出密集的街区如何沿水展开。" aria-label="放大查看苏州 · 大运河全景">
+                <img src="assets/gallery/suzhou-3-small.webp" alt="大运河全景" width="400" height="266" loading="lazy" decoding="async" />
+                <span>大运河全景</span>
+              </a>
             </div>
             <div class="destination-meta">
               <h3>苏州</h3>
@@ -166,14 +176,19 @@
           </article>
 
           <article class="destination-card" data-categories="water nature" data-city="无锡">
-            <div class="destination-image-wrap">
-              <img
-                src="assets/wuxi-taihu-blossoms.webp"
-                alt="无锡太湖长春桥及盛开的樱花"
-                width="980"
-                height="605"
-                loading="lazy"
-              /><span class="destination-label">太湖花影</span>
+            <div class="city-gallery" role="group" aria-label="无锡实景图集">
+              <a href="assets/wuxi-taihu-blossoms.webp" data-credit="credit-wuxi-taihu-blossoms" data-caption="春天的樱花垂向桥面，拱桥和倒影合成一个圆。花期随当年气温变化。" aria-label="放大查看无锡 · 鼋头渚长春桥">
+                <img src="assets/gallery/wuxi-1-small.webp" alt="鼋头渚长春桥" width="800" height="600" loading="lazy" decoding="async" />
+                <span>鼋头渚长春桥</span>
+              </a>
+              <a href="assets/gallery/wuxi-2.webp" data-credit="credit-wuxi-2" data-caption="沿清名桥历史文化街区的河道望去，白墙、木窗和店铺灯光映在古运河里。" aria-label="放大查看无锡 · 南长街">
+                <img src="assets/gallery/wuxi-2-small.webp" alt="南长街" width="400" height="266" loading="lazy" decoding="async" />
+                <span>南长街</span>
+              </a>
+              <a href="assets/gallery/wuxi-3.webp" data-credit="credit-wuxi-3" data-caption="从宝界山高处向鼋头渚和三山岛远望，湖中的岛屿在薄雾里只露出轮廓。" aria-label="放大查看无锡 · 太湖远眺">
+                <img src="assets/gallery/wuxi-3-small.webp" alt="太湖远眺" width="400" height="266" loading="lazy" decoding="async" />
+                <span>太湖远眺</span>
+              </a>
             </div>
             <div class="destination-meta">
               <h3>无锡</h3>
@@ -193,14 +208,19 @@
           </article>
 
           <article class="destination-card" data-categories="city water" data-city="扬州">
-            <div class="destination-image-wrap">
-              <img
-                src="assets/yangzhou-bridge.webp"
-                alt="扬州瘦西湖五亭桥倒映湖面的景致"
-                width="1600"
-                height="1200"
-                loading="lazy"
-              /><span class="destination-label">运河古城</span>
+            <div class="city-gallery" role="group" aria-label="扬州实景图集">
+              <a href="assets/yangzhou-bridge.webp" data-credit="credit-yangzhou-bridge" data-caption="沿湖岸看桥上五座亭子的黄瓦和飞檐，再看桥下大小不同的拱洞。" aria-label="放大查看扬州 · 瘦西湖五亭桥">
+                <img src="assets/gallery/yangzhou-1-small.webp" alt="瘦西湖五亭桥" width="800" height="600" loading="lazy" decoding="async" />
+                <span>瘦西湖五亭桥</span>
+              </a>
+              <a href="assets/gallery/yangzhou-2.webp" data-credit="credit-yangzhou-2" data-caption="从高处看东关街，灰瓦屋顶沿着街道一直铺向远处，老字号和小店藏在两侧。" aria-label="放大查看扬州 · 东关街">
+                <img src="assets/gallery/yangzhou-2-small.webp" alt="东关街" width="400" height="266" loading="lazy" decoding="async" />
+                <span>东关街</span>
+              </a>
+              <a href="assets/gallery/yangzhou-3.webp" data-credit="credit-yangzhou-3" data-caption="留意庭院中央的船厅，石铺地面衬出船形轮廓，四周的花窗和廊道适合慢慢看。" aria-label="放大查看扬州 · 何园船厅">
+                <img src="assets/gallery/yangzhou-3-small.webp" alt="何园船厅" width="400" height="266" loading="lazy" decoding="async" />
+                <span>何园船厅</span>
+              </a>
             </div>
             <div class="destination-meta">
               <h3>扬州</h3>
@@ -220,15 +240,19 @@
           </article>
 
           <article class="destination-card" data-categories="nature" data-city="盐城">
-            <div class="destination-image-wrap">
-              <img
-                src="assets/yancheng-deer.webp"
-                alt="盐城滨海湿地草丛中的麋鹿群"
-                width="1014"
-                height="760"
-                loading="lazy"
-              />
-              <span class="destination-label">滨海湿地</span>
+            <div class="city-gallery" role="group" aria-label="盐城实景图集">
+              <a href="assets/yancheng-deer.webp" data-credit="credit-yancheng-deer" data-caption="草丛里可以找到成群的麋鹿。看远处的水线和近处的草色，观赏时请保持距离。" aria-label="放大查看盐城 · 滨海湿地">
+                <img src="assets/gallery/yancheng-1-small.webp" alt="滨海湿地" width="800" height="600" loading="lazy" decoding="async" />
+                <span>滨海湿地</span>
+              </a>
+              <a href="assets/gallery/yancheng-2.webp" data-credit="credit-yancheng-2" data-caption="沿水岸看夜色，近处的屋檐亮着暖灯，远处的塔影和桥灯在水面拉出长长的倒影。" aria-label="放大查看盐城 · 花街夜景">
+                <img src="assets/gallery/yancheng-2-small.webp" alt="花街夜景" width="400" height="266" loading="lazy" decoding="async" />
+                <span>花街夜景</span>
+              </a>
+              <a href="assets/gallery/yancheng-3.webp" data-credit="credit-yancheng-3" data-caption="门前一对石狮分列两侧，低矮的灰瓦屋檐与背后的城市建筑形成鲜明对比。" aria-label="放大查看盐城 · 陆秀夫祠">
+                <img src="assets/gallery/yancheng-3-small.webp" alt="陆秀夫祠" width="400" height="266" loading="lazy" decoding="async" />
+                <span>陆秀夫祠</span>
+              </a>
             </div>
             <div class="destination-meta">
               <h3>盐城</h3>
@@ -248,10 +272,19 @@
           </article>
 
           <article class="destination-card" data-categories="city nature" data-city="徐州">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-xuzhou">
-              <span class="destination-placeholder-city">徐州</span>
-              <span class="destination-placeholder-copy">云龙湖 · 汉文化</span>
-              <span class="destination-label">汉风山水</span>
+            <div class="city-gallery" role="group" aria-label="徐州实景图集">
+              <a href="assets/gallery/xuzhou-1.webp" data-credit="credit-xuzhou-1" data-caption="远山、拱桥和临水亭阁一同映入湖中。放大看左边桥洞和倒影组成的圆环。" aria-label="放大查看徐州 · 云龙湖·小南湖">
+                <img src="assets/gallery/xuzhou-1-small.webp" alt="云龙湖·小南湖" width="800" height="600" loading="lazy" decoding="async" />
+                <span>云龙湖·小南湖</span>
+              </a>
+              <a href="assets/gallery/xuzhou-2.webp" data-credit="credit-xuzhou-2" data-caption="从俑坑上方向下看，一列列小型陶俑紧密排列，近处可以分辨出头饰和身姿。" aria-label="放大查看徐州 · 汉兵马俑">
+                <img src="assets/gallery/xuzhou-2-small.webp" alt="汉兵马俑" width="400" height="266" loading="lazy" decoding="async" />
+                <span>汉兵马俑</span>
+              </a>
+              <a href="assets/gallery/xuzhou-3.webp" data-credit="credit-xuzhou-3" data-caption="细看玉衣的肩部和手臂，大小不同的玉片沿身体轮廓拼接，修复后的玉衣共用了 4248 片玉。" aria-label="放大查看徐州 · 狮子山汉墓金缕玉衣">
+                <img src="assets/gallery/xuzhou-3-small.webp" alt="狮子山汉墓金缕玉衣" width="400" height="266" loading="lazy" decoding="async" />
+                <span>狮子山汉墓金缕玉衣</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>徐州</h3><span>汉文化 · 山水城</span></div>
             <p>登云龙山看湖城风景，走进龟山汉墓，晚上尝一碗热腾腾的徐州羊肉汤。</p>
@@ -262,10 +295,19 @@
           </article>
 
           <article class="destination-card" data-categories="city water" data-city="常州">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-changzhou">
-              <span class="destination-placeholder-city">常州</span>
-              <span class="destination-placeholder-copy">天宁寺 · 运河</span>
-              <span class="destination-label">江南烟火</span>
+            <div class="city-gallery" role="group" aria-label="常州实景图集">
+              <a href="assets/gallery/changzhou-1.webp" data-credit="credit-changzhou-1" data-caption="树冠围出一扇天然的画框，正中的殿宇藏在浓荫下，屋脊两端向上翘起。" aria-label="放大查看常州 · 天宁禅寺">
+                <img src="assets/gallery/changzhou-1-small.webp" alt="天宁禅寺" width="800" height="600" loading="lazy" decoding="async" />
+                <span>天宁禅寺</span>
+              </a>
+              <a href="assets/gallery/changzhou-2.webp" data-credit="credit-changzhou-2" data-caption="从东门牌坊望进街巷，可以细看石柱上的雕刻和层层叠起的灰瓦。" aria-label="放大查看常州 · 青果巷">
+                <img src="assets/gallery/changzhou-2-small.webp" alt="青果巷" width="400" height="266" loading="lazy" decoding="async" />
+                <span>青果巷</span>
+              </a>
+              <a href="assets/gallery/changzhou-3.webp" data-credit="credit-changzhou-3" data-caption="从塔下仰望，层层塔檐向上收拢。打开竖幅全图可以从塔基一路看到塔刹。" aria-label="放大查看常州 · 文笔塔">
+                <img src="assets/gallery/changzhou-3-small.webp" alt="文笔塔" width="400" height="266" loading="lazy" decoding="async" />
+                <span>文笔塔</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>常州</h3><span>古寺 · 运河街巷</span></div>
             <p>登天宁宝塔望城市风景，到青果巷走一段老城，再去淹城感受春秋遗址。</p>
@@ -276,10 +318,19 @@
           </article>
 
           <article class="destination-card" data-categories="water nature" data-city="南通">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-nantong">
-              <span class="destination-placeholder-city">南通</span>
-              <span class="destination-placeholder-copy">濠河 · 狼山</span>
-              <span class="destination-label">江海相拥</span>
+            <div class="city-gallery" role="group" aria-label="南通实景图集">
+              <a href="assets/gallery/nantong-1.webp" data-credit="credit-nantong-1" data-caption="一座白色拱桥横跨水面，两侧的岸线和楼宇沿河展开。顺着水边走，可以从不同角度看桥。" aria-label="放大查看南通 · 濠河">
+                <img src="assets/gallery/nantong-1-small.webp" alt="濠河" width="800" height="600" loading="lazy" decoding="async" />
+                <span>濠河</span>
+              </a>
+              <a href="assets/gallery/nantong-2.webp" data-credit="credit-nantong-2" data-caption="从树叶之间远望山顶，寺院和塔尖露出林梢。沿山脊向上看，能找到层叠的屋顶。" aria-label="放大查看南通 · 狼山">
+                <img src="assets/gallery/nantong-2-small.webp" alt="狼山" width="400" height="266" loading="lazy" decoding="async" />
+                <span>狼山</span>
+              </a>
+              <a href="assets/gallery/nantong-3.webp" data-credit="credit-nantong-3" data-caption="市中心的钟楼紧靠传统楼阁，放大看钟面的刻度和相邻屋檐的线条。" aria-label="放大查看南通 · 钟楼与谯楼">
+                <img src="assets/gallery/nantong-3-small.webp" alt="钟楼与谯楼" width="400" height="266" loading="lazy" decoding="async" />
+                <span>钟楼与谯楼</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>南通</h3><span>江海风光 · 城市漫步</span></div>
             <p>沿濠河看城市倒影，去狼山吹江风，再到五山片区感受江海交汇的开阔。</p>
@@ -290,10 +341,19 @@
           </article>
 
           <article class="destination-card" data-categories="nature" data-city="连云港">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-lianyungang">
-              <span class="destination-placeholder-city">连云港</span>
-              <span class="destination-placeholder-copy">花果山 · 海州湾</span>
-              <span class="destination-label">山海连云</span>
+            <div class="city-gallery" role="group" aria-label="连云港实景图集">
+              <a href="assets/gallery/lianyungang-1.webp" data-credit="credit-lianyungang-1" data-caption="第一束晨光从云层间落到海面，右侧山岬勾出海岸的轮廓。看日出前记得查云量。" aria-label="放大查看连云港 · 黄海日出">
+                <img src="assets/gallery/lianyungang-1-small.webp" alt="黄海日出" width="800" height="600" loading="lazy" decoding="async" />
+                <span>黄海日出</span>
+              </a>
+              <a href="assets/gallery/lianyungang-2.webp" data-credit="credit-lianyungang-2" data-caption="沙滩从近处铺向海面，远处能看到山岸。下水前要留意浴场开放范围和风浪公告。" aria-label="放大查看连云港 · 连岛海滨">
+                <img src="assets/gallery/lianyungang-2-small.webp" alt="连岛海滨" width="400" height="266" loading="lazy" decoding="async" />
+                <span>连岛海滨</span>
+              </a>
+              <a href="assets/gallery/lianyungang-3.webp" data-credit="credit-lianyungang-3" data-caption="厚重的城台上立着木楼，门洞、砖石和屋檐分成几层，适合从正面看建筑的对称布局。" aria-label="放大查看连云港 · 海州鼓楼">
+                <img src="assets/gallery/lianyungang-3-small.webp" alt="海州鼓楼" width="400" height="266" loading="lazy" decoding="async" />
+                <span>海州鼓楼</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>连云港</h3><span>山海岛屿 · 海鲜</span></div>
             <p>去花果山看云海与古迹，到连岛吹海风。海边行程要留意风力和潮汐变化。</p>
@@ -304,10 +364,19 @@
           </article>
 
           <article class="destination-card" data-categories="city water" data-city="淮安">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-huaian">
-              <span class="destination-placeholder-city">淮安</span>
-              <span class="destination-placeholder-copy">里运河 · 河下古镇</span>
-              <span class="destination-label">运河淮味</span>
+            <div class="city-gallery" role="group" aria-label="淮安实景图集">
+              <a href="assets/gallery/huaian-1.webp" data-credit="credit-huaian-1" data-caption="从城楼正面可以看到砖砌台基、拱门和红柱楼阁，旧城街道从门洞下穿过。" aria-label="放大查看淮安 · 镇淮楼">
+                <img src="assets/gallery/huaian-1-small.webp" alt="镇淮楼" width="800" height="600" loading="lazy" decoding="async" />
+                <span>镇淮楼</span>
+              </a>
+              <a href="assets/gallery/huaian-2.webp" data-credit="credit-huaian-2" data-caption="夜里的红灯笼照亮窄巷，顺着脚下的石板路，可以看到两侧砖墙和木门的纹理。" aria-label="放大查看淮安 · 河下古镇">
+                <img src="assets/gallery/huaian-2-small.webp" alt="河下古镇" width="400" height="266" loading="lazy" decoding="async" />
+                <span>河下古镇</span>
+              </a>
+              <a href="assets/gallery/huaian-3.webp" data-credit="credit-huaian-3" data-caption="隔着院门看塔，屋脊和两侧的树木把视线引向层层外挑的塔檐。" aria-label="放大查看淮安 · 文通塔">
+                <img src="assets/gallery/huaian-3-small.webp" alt="文通塔" width="400" height="266" loading="lazy" decoding="async" />
+                <span>文通塔</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>淮安</h3><span>运河古城 · 淮扬菜</span></div>
             <p>沿里运河看古城水巷，去河下古镇慢走，也别错过淮安软兜长鱼和茶馓。</p>
@@ -318,10 +387,19 @@
           </article>
 
           <article class="destination-card" data-categories="city water" data-city="镇江">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-zhenjiang">
-              <span class="destination-placeholder-city">镇江</span>
-              <span class="destination-placeholder-copy">金山 · 北固山</span>
-              <span class="destination-label">江山入味</span>
+            <div class="city-gallery" role="group" aria-label="镇江实景图集">
+              <a href="assets/gallery/zhenjiang-1.webp" data-credit="credit-zhenjiang-1" data-caption="站在金山寺的黄墙外仰望，塔身从树梢间露出。每层塔檐的转角都清晰可见。" aria-label="放大查看镇江 · 金山慈寿塔">
+                <img src="assets/gallery/zhenjiang-1-small.webp" alt="金山慈寿塔" width="800" height="600" loading="lazy" decoding="async" />
+                <span>金山慈寿塔</span>
+              </a>
+              <a href="assets/gallery/zhenjiang-2.webp" data-credit="credit-zhenjiang-2" data-caption="沿着石板古街看过去，一侧是老店铺，另一侧是石砌台阶，巷口的灯光落在路面上。" aria-label="放大查看镇江 · 西津渡">
+                <img src="assets/gallery/zhenjiang-2-small.webp" alt="西津渡" width="400" height="266" loading="lazy" decoding="async" />
+                <span>西津渡</span>
+              </a>
+              <a href="assets/gallery/zhenjiang-3.webp" data-credit="credit-zhenjiang-3" data-caption="从台阶下看北固楼，木柱、栏杆和向外挑出的屋檐层层叠起，楼角伸向两侧树梢。" aria-label="放大查看镇江 · 北固楼">
+                <img src="assets/gallery/zhenjiang-3-small.webp" alt="北固楼" width="400" height="266" loading="lazy" decoding="async" />
+                <span>北固楼</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>镇江</h3><span>金山北固 · 醋香老城</span></div>
             <p>登金山寺看江景，去北固山读三国故事，再用一碗锅盖面收住一天。</p>
@@ -332,10 +410,19 @@
           </article>
 
           <article class="destination-card" data-categories="city water" data-city="泰州">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-taizhou">
-              <span class="destination-placeholder-city">泰州</span>
-              <span class="destination-placeholder-copy">凤城河 · 早茶</span>
-              <span class="destination-label">水城慢调</span>
+            <div class="city-gallery" role="group" aria-label="泰州实景图集">
+              <a href="assets/gallery/taizhou-1.webp" data-credit="credit-taizhou-1" data-caption="从桃园清风阁望向凤城河，近处是曲折的岸线，远处是横跨水面的多孔桥。" aria-label="放大查看泰州 · 凤城河·桃园">
+                <img src="assets/gallery/taizhou-1-small.webp" alt="凤城河·桃园" width="800" height="600" loading="lazy" decoding="async" />
+                <span>凤城河·桃园</span>
+              </a>
+              <a href="assets/gallery/taizhou-2.webp" data-credit="credit-taizhou-2" data-caption="屋檐下是醒目的黄色山墙，朱红色的拱门和墙前石刻在阳光里格外清晰。" aria-label="放大查看泰州 · 光孝寺">
+                <img src="assets/gallery/taizhou-2-small.webp" alt="光孝寺" width="400" height="266" loading="lazy" decoding="async" />
+                <span>光孝寺</span>
+              </a>
+              <a href="assets/gallery/taizhou-3.webp" data-credit="credit-taizhou-3" data-caption="顺着廊柱看向庭院深处，假山、池水和白墙把相连的几段回廊分隔开来。" aria-label="放大查看泰州 · 泰州学派纪念馆">
+                <img src="assets/gallery/taizhou-3-small.webp" alt="泰州学派纪念馆" width="400" height="266" loading="lazy" decoding="async" />
+                <span>泰州学派纪念馆</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>泰州</h3><span>凤城河 · 江淮早茶</span></div>
             <p>沿凤城河看水城桥影，去望海楼听一段故事，早晨坐下来吃一席泰州早茶。</p>
@@ -346,10 +433,19 @@
           </article>
 
           <article class="destination-card" data-categories="water nature" data-city="宿迁">
-            <div class="destination-image-wrap destination-placeholder destination-placeholder-suqian">
-              <span class="destination-placeholder-city">宿迁</span>
-              <span class="destination-placeholder-copy">骆马湖 · 项王故里</span>
-              <span class="destination-label">湖畔楚风</span>
+            <div class="city-gallery" role="group" aria-label="宿迁实景图集">
+              <a href="assets/gallery/suqian-1.webp" data-credit="credit-suqian-1" data-caption="夕阳在湖面映出一道橙红色的光带，远处的岸线和近处的水波都变成了剪影。" aria-label="放大查看宿迁 · 骆马湖落日">
+                <img src="assets/gallery/suqian-1-small.webp" alt="骆马湖落日" width="800" height="600" loading="lazy" decoding="async" />
+                <span>骆马湖落日</span>
+              </a>
+              <a href="assets/gallery/suqian-2.webp" data-credit="credit-suqian-2" data-caption="在泗阳县大运河畔，近处是层层飞檐的泗水阁，远处是泗阳大桥的斜拉索。" aria-label="放大查看宿迁 · 泗阳·泗水阁">
+                <img src="assets/gallery/suqian-2-small.webp" alt="泗阳·泗水阁" width="400" height="266" loading="lazy" decoding="async" />
+                <span>泗阳·泗水阁</span>
+              </a>
+              <a href="assets/gallery/suqian-3.webp" data-credit="credit-suqian-3" data-caption="雪后的运河步道两旁树木成行，白雪衬出枝干的细节。冬季看雪要留意路面结冰。" aria-label="放大查看宿迁 · 运河风光带">
+                <img src="assets/gallery/suqian-3-small.webp" alt="运河风光带" width="400" height="266" loading="lazy" decoding="async" />
+                <span>运河风光带</span>
+              </a>
             </div>
             <div class="destination-meta"><h3>宿迁</h3><span>湖泊湿地 · 楚汉文化</span></div>
             <p>在骆马湖边看晚霞，去项王故里读楚汉故事，适合把节奏放慢一些。</p>
@@ -597,7 +693,7 @@
         <details class="image-credits">
           <summary>图片来源与许可</summary>
           <ul>
-            <li>
+            <li id="credit-zhouzhuang">
               <a
                 href="https://commons.wikimedia.org/wiki/File:Zhouzhuang_Town_21.jpg"
                 target="_blank"
@@ -612,7 +708,7 @@
                 >CC BY-SA 4.0</a
               >
             </li>
-            <li>
+            <li id="credit-suzhou-garden">
               <a
                 href="https://commons.wikimedia.org/wiki/File:Sun_Yat-sen_Mausoleum_-_54400198691.jpg"
                 target="_blank"
@@ -627,7 +723,7 @@
                 >CC BY 2.0</a
               >
             </li>
-            <li>
+            <li id="credit-nanjing-mausoleum">
               <a
                 href="https://commons.wikimedia.org/wiki/File:Lingering_Garden_-_%E7%9F%B3%E6%9E%97%E5%B0%8F%E9%99%A2%E6%99%9A%E7%BF%A0%E5%B3%B0_20220904.jpg"
                 target="_blank"
@@ -642,7 +738,7 @@
                 >CC BY-SA 4.0</a
               >
             </li>
-            <li>
+            <li id="credit-yangzhou-bridge">
               <a
                 href="https://commons.wikimedia.org/wiki/File:The_Five_Pavilion_bridge.jpg"
                 target="_blank"
@@ -657,7 +753,7 @@
                 >CC BY-SA 4.0</a
               >
             </li>
-            <li>
+            <li id="credit-wuxi-taihu-blossoms">
               <a
                 href="https://commons.wikimedia.org/wiki/File:Wuxi_Taihu_lake_Changchun_bridge.jpg"
                 target="_blank"
@@ -672,16 +768,46 @@
                 >CC BY-SA 3.0</a
               >
             </li>
-            <li>
+            <li id="credit-yancheng-deer">
               <a href="https://www.inaturalist.org/photos/162354420" target="_blank" rel="noopener noreferrer">盐城滨海湿地麋鹿群</a>
               · zhangshen ·
               <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
             </li>
+            <li id="credit-nanjing-2"><a href="https://commons.wikimedia.org/wiki/File:Night_Confucius_Temple_in_Nanjing,_20170304.jpg" target="_blank" rel="noopener noreferrer">南京 · 夫子庙夜景</a> · 蘇一品 · <a href="https://creativecommons.org/licenses/by-sa/2.5" target="_blank" rel="noopener noreferrer">CC BY-SA 2.5</a></li>
+            <li id="credit-nanjing-3"><a href="https://commons.wikimedia.org/wiki/File:Nanjing_XuanWuLake_Purple_and_Mountain.jpg" target="_blank" rel="noopener noreferrer">南京 · 玄武湖</a> · Farm · <a href="https://creativecommons.org/licenses/by-sa/2.5" target="_blank" rel="noopener noreferrer">CC BY-SA 2.5</a></li>
+            <li id="credit-suzhou-3"><a href="https://commons.wikimedia.org/wiki/File:Aerial_panorama_of_Suzhou_and_the_Grand_Canal_that_runs_through_it.jpg" target="_blank" rel="noopener noreferrer">苏州 · 大运河全景</a> · Wanderingchina · <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></li>
+            <li id="credit-wuxi-2"><a href="https://commons.wikimedia.org/wiki/File:%E6%B8%85%E5%90%8D%E6%A1%A5%E5%8E%86%E5%8F%B2%E6%96%87%E5%8C%96%E8%A1%97%E5%8C%BA%EF%BC%88%E5%8D%97%E9%95%BF%E8%A1%97%EF%BC%89%E5%A4%9C%E6%99%AF20200911_06.jpg" target="_blank" rel="noopener noreferrer">无锡 · 南长街</a> · 西安兵马俑 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-wuxi-3"><a href="https://commons.wikimedia.org/wiki/File:Taihu_Lake,_Wuxi_20180428.jpg" target="_blank" rel="noopener noreferrer">无锡 · 太湖远眺</a> · 賈夢龍 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-yangzhou-2"><a href="https://commons.wikimedia.org/wiki/File:%E4%B8%9C%E5%85%B3%E8%A1%97_-_Dongguan_Street_-_2015.04_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">扬州 · 东关街</a> · rheins · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></li>
+            <li id="credit-yangzhou-3"><a href="https://commons.wikimedia.org/wiki/File:%E4%BD%95%E5%9B%AD%E8%88%B9%E5%8E%852019.jpg" target="_blank" rel="noopener noreferrer">扬州 · 何园船厅</a> · ScareCriterion12 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-yancheng-2"><a href="https://commons.wikimedia.org/wiki/File:Flower_Street,_Yancheng,_Jiangsu,_China.jpg" target="_blank" rel="noopener noreferrer">盐城 · 花街夜景</a> · ChenGui · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-yancheng-3"><a href="https://commons.wikimedia.org/wiki/File:Lu_Xiufu_Temple.jpg" target="_blank" rel="noopener noreferrer">盐城 · 陆秀夫祠</a> · 风之清扬 · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-xuzhou-1"><a href="https://commons.wikimedia.org/wiki/File:%E5%B0%8F%E5%8D%97%E6%B9%96%E5%B1%B1%E6%B0%B4_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">徐州 · 云龙湖·小南湖</a> · kxtm1987 · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-xuzhou-2"><a href="https://commons.wikimedia.org/wiki/File:20240809_Han_terra-cotta_army_(145206).jpg" target="_blank" rel="noopener noreferrer">徐州 · 汉兵马俑</a> · Yumeto · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-xuzhou-3"><a href="https://commons.wikimedia.org/wiki/File:%E9%87%91%E7%BC%95%E7%8E%89%E8%A1%A3_%E7%8B%AE%E5%AD%90%E5%B1%B1%E6%B1%89%E5%A2%93.jpg" target="_blank" rel="noopener noreferrer">徐州 · 狮子山汉墓金缕玉衣</a> · 白色瑰宝 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-changzhou-1"><a href="https://commons.wikimedia.org/wiki/File:Tianning_Temple,_Changzhou_14.jpg" target="_blank" rel="noopener noreferrer">常州 · 天宁禅寺</a> · Slyronit · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-changzhou-2"><a href="https://commons.wikimedia.org/wiki/File:Gate_of_Qingguo_Lane.jpg" target="_blank" rel="noopener noreferrer">常州 · 青果巷</a> · Vesekskiy · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-changzhou-3"><a href="https://commons.wikimedia.org/wiki/File:20090919_Changzhou_Wenbi_Pagoda_5429.jpg" target="_blank" rel="noopener noreferrer">常州 · 文笔塔</a> · Jakub Hałun · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-nantong-1"><a href="https://commons.wikimedia.org/wiki/File:Nantong_skyline_flanking_the_Hao_River.jpg" target="_blank" rel="noopener noreferrer">南通 · 濠河</a> · Dolly442 at English Wikipedia · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-nantong-2"><a href="https://commons.wikimedia.org/wiki/File:Buddhist_temple_on_Wolf_Hill.JPG" target="_blank" rel="noopener noreferrer">南通 · 狼山</a> · Frank Ji / Jwzjwz2003cn · 公有领域</li>
+            <li id="credit-nantong-3"><a href="https://commons.wikimedia.org/wiki/File:Nantong_Bell_Tower_and_Watch_Tower_2013-01.JPG" target="_blank" rel="noopener noreferrer">南通 · 钟楼与谯楼</a> · 猫猫的日记本 · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-lianyungang-1"><a href="https://commons.wikimedia.org/wiki/File:%E6%B5%B7%E4%B8%8A%E6%97%A5%E5%87%BA.jpg" target="_blank" rel="noopener noreferrer">连云港 · 黄海日出</a> · MoJieCPD · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-lianyungang-2"><a href="https://commons.wikimedia.org/wiki/File:%E8%BF%9E%E4%BA%91%E6%B8%AF%E8%BF%9E%E5%B2%9B%E6%B5%B7%E6%BB%A8%E6%B5%B4%E5%9C%BA_1.jpg" target="_blank" rel="noopener noreferrer">连云港 · 连岛海滨</a> · 钉钉 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-lianyungang-3"><a href="https://commons.wikimedia.org/wiki/File:Drum_Tower_of_Haizhou_(Front).jpg" target="_blank" rel="noopener noreferrer">连云港 · 海州鼓楼</a> · 钉钉 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-huaian-1"><a href="https://commons.wikimedia.org/wiki/File:%E9%95%87%E6%B7%AE%E6%A5%BC.JPG" target="_blank" rel="noopener noreferrer">淮安 · 镇淮楼</a> · TIY（推定） · 公有领域</li>
+            <li id="credit-huaian-2"><a href="https://commons.wikimedia.org/wiki/File:%E6%B2%B3%E4%B8%8B%E5%8F%A4%E9%95%87%E5%A4%9C%E6%99%AF.jpg" target="_blank" rel="noopener noreferrer">淮安 · 河下古镇</a> · Whisper of the heart · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-huaian-3"><a href="https://commons.wikimedia.org/wiki/File:%E6%96%87%E9%80%9A%E5%A1%94.JPG" target="_blank" rel="noopener noreferrer">淮安 · 文通塔</a> · TIY（推定） · 公有领域</li>
+            <li id="credit-zhenjiang-1"><a href="https://commons.wikimedia.org/wiki/File:20240806_Cishou_Ta.jpg" target="_blank" rel="noopener noreferrer">镇江 · 金山慈寿塔</a> · Yumeto · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-zhenjiang-2"><a href="https://commons.wikimedia.org/wiki/File:Xijin_Ferry_Ancient_Street_(152713255).jpeg" target="_blank" rel="noopener noreferrer">镇江 · 西津渡</a> · Znonymous · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-zhenjiang-3"><a href="https://commons.wikimedia.org/wiki/File:%E5%8C%97%E5%9B%BA%E6%A5%BC_-_Beigu_Tower_-_2015.04_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">镇江 · 北固楼</a> · rheins · <a href="https://creativecommons.org/licenses/by/3.0" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></li>
+            <li id="credit-taizhou-1"><a href="https://commons.wikimedia.org/wiki/File:View_from_Qingfengge_1.jpg" target="_blank" rel="noopener noreferrer">泰州 · 凤城河·桃园</a> · Leiem · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-taizhou-2"><a href="https://commons.wikimedia.org/wiki/File:Guangxiao_Temple_in_Taizhou_2012-10.JPG" target="_blank" rel="noopener noreferrer">泰州 · 光孝寺</a> · 猫猫的日记本 · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-taizhou-3"><a href="https://commons.wikimedia.org/wiki/File:The_Memorial_Hall_for_Taizhou_School_of_Thought_05_2012-10.JPG" target="_blank" rel="noopener noreferrer">泰州 · 泰州学派纪念馆</a> · 猫猫的日记本 · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-suqian-1"><a href="https://commons.wikimedia.org/wiki/File:%E5%AE%BF%E8%BF%81%E9%AA%86%E9%A9%AC%E6%B9%96%E8%90%BD%E6%97%A5_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">宿迁 · 骆马湖落日</a> · WeelStone · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
+            <li id="credit-suqian-2"><a href="https://commons.wikimedia.org/wiki/File:%E6%B3%97%E9%98%B3%E5%8E%BF_%E6%B3%97%E6%B0%B4%E9%98%81%E4%B8%8E%E6%B3%97%E9%98%B3%E5%A4%A7%E6%A1%A5_2021-01.jpg" target="_blank" rel="noopener noreferrer">宿迁 · 泗阳·泗水阁</a> · Muneakira82 · <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></li>
+            <li id="credit-suqian-3"><a href="https://commons.wikimedia.org/wiki/File:%E5%AE%BF%E8%BF%81%E8%BF%90%E6%B2%B3%E9%A3%8E%E5%85%89%E5%B8%A6_-_panoramio.jpg" target="_blank" rel="noopener noreferrer">宿迁 · 运河风光带</a> · WeelStone · <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a></li>
           </ul>
-          <p>
-            照片已裁切、缩放并转换为 WebP 格式。周庄、苏州与扬州照片的修改版本按 CC BY-SA 4.0
-            许可提供，无锡照片的修改版本按 CC BY-SA 3.0 许可提供。
-          </p>
+          <p>图集照片经缩放、裁切并转为 WebP。署名旁标注的许可同样适用于各张照片的修改版本。点击地点可查看原始来源。</p>
         </details>
       </div>
     </footer>
@@ -713,7 +839,28 @@
       </section>
     </div>
 
+    <dialog class="photo-viewer" aria-labelledby="photo-heading">
+      <div class="photo-bar">
+        <span id="photo-city"></span>
+        <span id="photo-number"></span>
+        <button type="button" id="photo-zoom" aria-pressed="false">放大细节</button>
+        <button type="button" id="photo-close" aria-label="关闭图集" autofocus>×</button>
+      </div>
+      <div class="photo-stage">
+        <div class="photo-scroll" tabindex="0" aria-label="实景照片，放大后可滚动查看细节">
+          <img id="photo-full" alt="" />
+        </div>
+        <button type="button" id="photo-prev" aria-label="上一张">‹</button>
+        <button type="button" id="photo-next" aria-label="下一张">›</button>
+      </div>
+      <div class="photo-description" aria-live="polite">
+        <h2 id="photo-heading"></h2>
+        <p id="photo-caption"></p>
+        <div id="photo-credit"></div>
+      </div>
+    </dialog>
+    <script src="gallery.js" defer></script>
     <script src="cities-data.js" defer></script>
-    <script src="site.js" defer></script>
+    <script src="site.js?v=gallery1" defer></script>
   </body>
 </html>

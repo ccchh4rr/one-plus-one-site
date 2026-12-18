@@ -337,34 +337,6 @@ summary:focus-visible {
 .destination-card[hidden] {
   display: none;
 }
-.destination-image-wrap {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 0.65rem;
-  background: #e1e5dc;
-}
-.destination-image-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 360ms ease;
-}
-.destination-card:hover .destination-image-wrap img {
-  transform: scale(1.035);
-}
-.destination-label {
-  position: absolute;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  padding: 0.3rem 0.65rem;
-  border: 1px solid #ffffff88;
-  border-radius: 999px;
-  color: white;
-  background: #182b2770;
-  backdrop-filter: blur(8px);
-  font-size: 0.71rem;
-}
 .destination-meta {
   display: flex;
   margin: 0.9rem 0 0.35rem;
@@ -1151,35 +1123,6 @@ summary:focus-visible {
     animation-iteration-count: 1 !important;
   }
 }
-.destination-placeholder {
-  display: flex;
-  min-height: 100%;
-  padding: 1.4rem;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  color: #fffaf0;
-  background: linear-gradient(145deg, #5f806c 5%, #243f3d 90%);
-}
-.destination-placeholder::before {
-  position: absolute;
-  inset: 14% 12% auto auto;
-  width: 7rem;
-  height: 7rem;
-  border: 1px solid #ffffff5a;
-  border-radius: 50%;
-  content: "";
-}
-.destination-placeholder-city { position: relative; z-index: 1; font: 400 2.4rem/1.1 var(--serif); }
-.destination-placeholder-copy { position: relative; z-index: 1; margin-top: 0.3rem; color: #e5eee4; font-size: 0.83rem; }
-.destination-placeholder-xuzhou { background: linear-gradient(145deg, #ad7451, #3e4e45); }
-.destination-placeholder-changzhou { background: linear-gradient(145deg, #a56d51, #344f55); }
-.destination-placeholder-nantong { background: linear-gradient(145deg, #4f8391, #294a58); }
-.destination-placeholder-lianyungang { background: linear-gradient(145deg, #4c7a8d, #203b50); }
-.destination-placeholder-huaian { background: linear-gradient(145deg, #b27b55, #385968); }
-.destination-placeholder-zhenjiang { background: linear-gradient(145deg, #657a63, #31474b); }
-.destination-placeholder-taizhou { background: linear-gradient(145deg, #9b765b, #3d5a58); }
-.destination-placeholder-suqian { background: linear-gradient(145deg, #5c7d70, #765647); }
 .food-section { background: #f3f5ef; }
 .food-city-list { display: flex; margin-top: 1.35rem; padding-bottom: 0.35rem; flex-wrap: wrap; gap: 0.45rem; }
 .food-city-button { min-height: 2.25rem; padding: 0.4rem 0.8rem; border: 1px solid #c8d2c8; border-radius: 999px; color: var(--green-dark); background: transparent; cursor: pointer; font-size: 0.8rem; }
@@ -1199,4 +1142,158 @@ summary:focus-visible {
   .food-item p { min-height: 0; }
   .food-panel { padding: 0.9rem; }
 }
-.destination-placeholder { width: 100%; min-height: 0; height: 100%; box-sizing: border-box; }
+
+.city-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 0.65rem;
+}
+.city-gallery a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: white;
+  background: #d5ded6;
+  cursor: zoom-in;
+}
+.city-gallery a:focus-visible { outline-offset: -4px; }
+.city-gallery a:first-child { grid-column: 1 / -1; }
+.city-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 360ms ease;
+}
+.city-gallery span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.6rem 0.65rem 0.45rem;
+  font-size: clamp(0.72rem, 1vw, 0.84rem);
+  line-height: 1.4;
+  text-shadow: 0 1px 3px #0008;
+  background: linear-gradient(transparent, #081c19c9);
+}
+.city-gallery a:first-child span {
+  padding: 3.2rem 1rem 0.8rem;
+  font: 500 1.18rem/1.4 var(--serif);
+}
+.city-gallery a:first-child::after {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: #10261e99;
+  content: "⤢";
+  font: 1.28rem/1 system-ui, sans-serif;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .city-gallery a:hover img { transform: scale(1.06); }
+}
+[data-view-city] {
+  margin: 0.25rem 0.8rem 0 0;
+  padding: 0.25rem 0;
+  border: 0;
+  color: var(--green);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+html:has(.photo-viewer[open]) { overflow: hidden; }
+.photo-viewer {
+  width: min(96vw, 68rem);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+.photo-viewer::backdrop { background: #071713dc; }
+.photo-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 0.8rem 0.55rem 1.3rem;
+}
+#photo-city { font: 600 1.1rem var(--serif); }
+#photo-number { margin-right: auto; color: var(--muted); font-size: 0.86rem; }
+.photo-viewer button {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  font: 1.8rem/1 Arial, sans-serif;
+}
+.photo-viewer #photo-zoom {
+  width: auto;
+  height: 2.3rem;
+  padding: 0 0.9rem;
+  border: 1px solid #bac7bf;
+  border-radius: 2rem;
+  font: 0.8rem var(--sans);
+}
+.photo-bar button:hover { background: #e6ece6; }
+.photo-stage { position: relative; }
+.photo-scroll {
+  display: flex;
+  overflow: auto;
+  height: min(62dvh, 68vw, 43rem);
+  background: #0d1917;
+  touch-action: pan-y pinch-zoom;
+}
+.photo-scroll:focus-visible { outline: 3px solid #bc7543; outline-offset: -3px; }
+#photo-full {
+  flex: none;
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  color: white;
+}
+.photo-scroll.zoomed { touch-action: auto; }
+.photo-scroll.zoomed #photo-full { max-width: none; max-height: none; }
+.photo-stage button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: white;
+  background: #071713a8;
+  font-size: 2rem;
+  padding-bottom: 0.2rem;
+}
+#photo-prev { left: 0.6rem; }
+#photo-next { right: 0.6rem; }
+.photo-stage button:hover { background: #071713ed; }
+.photo-description { padding: 1rem 1.35rem 1.2rem; }
+.photo-description h2 { margin: 0; font: 500 1.55rem/1.35 var(--serif); }
+.photo-description p { margin: 0.35rem 0 0.65rem; font-size: 0.92rem; }
+#photo-credit { color: #59675d; font-size: 0.74rem; overflow-wrap: anywhere; }
+.image-credits { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .photo-scroll { height: min(72vw, 52dvh); }
+  .photo-scroll:has(.vertical-photo) { height: min(126vw, 57dvh); }
+  .photo-description { padding: 0.85rem 1rem 1rem; }
+  .photo-bar { gap: 0.6rem; padding: 0.4rem 0.4rem 0.4rem 1rem; }
+  .photo-stage button { width: 2.3rem; height: 2.3rem; }
+}
+@media (max-height: 500px) {
+  .photo-scroll { height: 57dvh; }
+  .photo-bar { padding-block: 0.12rem; }
+  .photo-description { padding-block: 0.5rem; }
+}
