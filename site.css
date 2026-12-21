@@ -1297,3 +1297,65 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .photo-bar { padding-block: 0.12rem; }
   .photo-description { padding-block: 0.5rem; }
 }
+
+.traveler-options {
+  min-width: 0;
+  margin: 1.55rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.traveler-options legend {
+  margin: 0 0 0.65rem;
+  padding: 0;
+  font-size: 0.96rem;
+  font-weight: 640;
+}
+.traveler-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.traveler-choices label {
+  position: relative;
+  cursor: pointer;
+}
+.traveler-choices input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.traveler-choices span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.65rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #daddd5;
+  border-radius: 2rem;
+  color: #435148;
+  font-size: 0.84rem;
+}
+.traveler-choices label:hover span { border-color: var(--green); }
+.traveler-choices input:checked + span {
+  border-color: var(--green-dark);
+  color: #fff;
+  background: var(--green-dark);
+  font-weight: 600;
+}
+.traveler-choices input:focus-visible + span {
+  outline: 3px solid #bc7543;
+  outline-offset: 2px;
+}
+#traveler-hint {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+@media (max-width: 520px) {
+  .traveler-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .traveler-choices span { padding-inline: 0.15rem; font-size: 0.79rem; }
+}

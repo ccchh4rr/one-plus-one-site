@@ -23,7 +23,7 @@
       href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23234438'/%3E%3Ctext%20x='50%25'%20y='66%25'%20text-anchor='middle'%20fill='%23f8f7f3'%20font-size='42'%3E%E6%B1%9F%3C/text%3E%3C/svg%3E"
     />
     <link rel="preload" as="image" href="assets/zhouzhuang.webp" fetchpriority="high" />
-    <link rel="stylesheet" href="site.css?v=gallery1" />
+    <link rel="stylesheet" href="site.css?v=travelers1" />
     <title>游江苏 · 下一程，到江苏</title>
   </head>
   <body>
@@ -529,7 +529,7 @@
           >
           <h2 id="planner-heading">我的江苏行程</h2>
           <p>
-            选好游玩城市、来程城市和出游日期，点击“一键生成行程”，就能得到逐日安排并复制分享。
+            选好目的地、出行人群和日期，点击“一键生成行程”。生成后也可以切换人群，看看不同的玩法。
           </p>
         </div>
 
@@ -552,6 +552,19 @@
               <button class="city-choice" type="button" data-city-choice="泰州" aria-pressed="false">泰州</button>
               <button class="city-choice" type="button" data-city-choice="宿迁" aria-pressed="false">宿迁</button>
             </div>
+            <fieldset class="traveler-options" aria-describedby="traveler-hint">
+              <legend>和谁一起去？</legend>
+              <div class="traveler-choices">
+                <label><input type="radio" name="travelers" value="any" checked /><span>不限</span></label>
+                <label><input type="radio" name="travelers" value="solo" /><span>一个人</span></label>
+                <label><input type="radio" name="travelers" value="couple" /><span>情侣出游</span></label>
+                <label><input type="radio" name="travelers" value="friends" /><span>朋友结伴</span></label>
+                <label><input type="radio" name="travelers" value="kids" /><span>亲子游</span></label>
+                <label><input type="radio" name="travelers" value="seniors" /><span>陪长辈</span></label>
+                <label><input type="radio" name="travelers" value="family" /><span>三代同游</span></label>
+              </div>
+              <p id="traveler-hint" aria-live="polite">按常规节奏游览。选择出行人群后，行程会随之调整。</p>
+            </fieldset>
             <div class="weather-summary" id="weather-summary" aria-live="polite">生成行程后，会按所选日期查询各城市天气。</div>
             <div class="trip-details">
               <label class="trip-field" for="origin-city">
@@ -861,6 +874,7 @@
     </dialog>
     <script src="gallery.js?v=2" defer></script>
     <script src="cities-data.js" defer></script>
-    <script src="site.js?v=gallery1" defer></script>
+    <script src="travelers.js?v=1" defer></script>
+    <script src="site.js?v=travelers1" defer></script>
   </body>
 </html>
