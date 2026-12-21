@@ -77,3 +77,8 @@ function renderTimingAdvice() {
 }
 modeButtons.forEach((button) => button.addEventListener("click", () => { modeButtons.forEach((item) => item.setAttribute("aria-selected", String(item === button))); renderArrival(button.dataset.mode); }));
 renderSummary(); renderArrival("train"); renderDistances(); renderTimingAdvice();
+
+if (plan?.tripHash?.startsWith("#cities=")) {
+  document.querySelector(".transport-back").href = "itinerary.html" + plan.tripHash;
+  document.querySelector(".transport-secondary-link[href*=planner]").href = "index.html" + plan.tripHash;
+}

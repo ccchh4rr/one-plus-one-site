@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#234438" />
+    <meta name="robots" content="noindex" />
+    <title>我的江苏行程 · 游江苏</title>
+    <link rel="stylesheet" href="site.css?v=days1" />
+    <link rel="stylesheet" href="itinerary.css?v=1" />
+  </head>
+  <body>
+    <header class="trip-bar">
+      <div class="wrap">
+        <a id="edit" href="index.html#planner">← 修改行程</a>
+        <div id="actions" hidden>
+          <a id="transport" href="transport.html">火车 / 飞机</a>
+          <button id="copy" type="button">复制行程</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="empty" hidden>
+        <h1>还没有可显示的行程</h1>
+        <a href="index.html#planner">选择城市，生成行程 →</a>
+      </div>
+      <section id="result" hidden>
+        <div class="trip-title">
+          <div>
+            <div class="trip-kicker" id="kicker"></div>
+            <h1 id="route"></h1>
+            <p id="details"></p>
+          </div>
+          <label id="jump" hidden>跳至 <select id="day-select" aria-label="跳至指定日期"></select></label>
+        </div>
+        <p id="warning" hidden></p>
+        <div id="itinerary-days"></div>
+        <footer>吃玩推荐由本站整理，点开小红书可搜索相关笔记，可能需要登录。天气数据来自 Open-Meteo。开放时间、预约和交通请在出发前复核。</footer>
+      </section>
+    </main>
+    <div
+      class="site-status"
+      id="site-status"
+      role="status"
+      aria-live="polite"
+      data-visible="false"
+    ></div>
+    <div class="copy-fallback" id="copy-fallback" hidden>
+      <section
+        class="copy-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="copy-heading"
+        aria-describedby="copy-help"
+      >
+        <h2 id="copy-heading">分享旅行灵感</h2>
+        <p id="copy-help">复制下面的文字，发给同行的朋友。</p>
+        <textarea
+          id="share-text"
+          rows="4"
+          aria-label="要分享的网页链接或行程草稿"
+          readonly
+        ></textarea>
+        <button class="button-green" id="close-copy-fallback" type="button">完成</button>
+      </section>
+    </div>
+
+    <dialog class="photo-viewer" aria-labelledby="photo-heading">
+      <div class="photo-bar">
+        <span id="photo-city"></span>
+        <span id="photo-number"></span>
+        <button type="button" id="photo-zoom" aria-pressed="false">放大细节</button>
+        <button type="button" id="photo-close" aria-label="关闭图集" autofocus>×</button>
+      </div>
+      <div class="photo-stage">
+        <div class="photo-scroll" tabindex="0" aria-label="实景照片，放大后可滚动查看细节">
+          <img id="photo-full" alt="" />
+        </div>
+        <button type="button" id="photo-prev" aria-label="上一张">‹</button>
+        <button type="button" id="photo-next" aria-label="下一张">›</button>
+      </div>
+      <div class="photo-description" aria-live="polite">
+        <h2 id="photo-heading"></h2>
+        <p id="photo-caption"></p>
+        <div id="photo-credit"></div>
+      </div>
+    </dialog>
+    <script src="cities-data.js" defer></script>
+    <script src="travelers.js?v=days1" defer></script>
+    <script src="trip.js?v=1" defer></script>
+    <script src="photos.js?v=1" defer></script>
+    <script src="itinerary.js?v=1" defer></script>
+    <script src="gallery.js?v=days1" defer></script>
+  </body>
+</html>

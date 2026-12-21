@@ -4,7 +4,6 @@
   const scroll = viewer.querySelector(".photo-scroll");
   const image = viewer.querySelector("#photo-full");
   const zoom = viewer.querySelector("#photo-zoom");
-  const groups = new Map();
   let photos = [];
   let index = 0;
   let touch;
@@ -35,35 +34,34 @@
     viewer.querySelector("#photo-caption").textContent = link.dataset.caption;
     viewer.querySelector("#photo-number").textContent = (index + 1) + " / " + photos.length;
     const source = document.getElementById(link.dataset.credit);
-    viewer.querySelector("#photo-credit").replaceChildren(
-      "图片来源 · ", ...Array.from(source.childNodes, node => node.cloneNode(true))
-    );
+    const credit = viewer.querySelector("#photo-credit");
+    if (source) {
+      credit.replaceChildren("图片来源 · ", ...Array.from(source.childNodes, node => node.cloneNode(true)));
+    } else {
+      const details = document.createElement("a");
+      details.href = "index.html#" + link.dataset.credit;
+      details.target = "_blank";
+      details.rel = "noopener";
+      details.textContent = "查看图片作者、来源与许可 ↗";
+      credit.replaceChildren(details);
+    }
   }
 
-  function open(city, position) {
-    photos = groups.get(city);
+  function open(links, city, position) {
+    photos = links;
     viewer.querySelector("#photo-city").textContent = city;
     show(position);
     viewer.showModal();
   }
 
-  document.querySelectorAll(".destination-card").forEach(card => {
-    const city = card.dataset.city;
-    const links = [...card.querySelectorAll(".city-gallery a")];
-    groups.set(city, links);
-    links.forEach((link, i) => {
-      link.setAttribute("aria-haspopup", "dialog");
-      link.addEventListener("click", event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        open(city, i);
-      });
-    });
+  document.addEventListener("click", event => {
+    const link = event.target.closest(".city-gallery a[data-credit]");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const links = [...link.closest(".city-gallery").querySelectorAll("a[data-credit]")];
+    open(links, link.closest("[data-city]").dataset.city, links.indexOf(link));
   });
-  document.querySelector("#itinerary-days").addEventListener("click", event => {
-    const button = event.target.closest("[data-view-city]");
-    if (button) open(button.dataset.viewCity, 0);
-  });
+  document.querySelectorAll(".city-gallery a").forEach(link => link.setAttribute("aria-haspopup", "dialog"));
   image.addEventListener("load", () => {
     image.classList.toggle("vertical-photo", image.naturalHeight > image.naturalWidth);
     zoom.disabled = false;

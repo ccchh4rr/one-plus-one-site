@@ -23,7 +23,7 @@
       href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='32'%20fill='%23234438'/%3E%3Ctext%20x='50%25'%20y='66%25'%20text-anchor='middle'%20fill='%23f8f7f3'%20font-size='42'%3E%E6%B1%9F%3C/text%3E%3C/svg%3E"
     />
     <link rel="preload" as="image" href="assets/zhouzhuang.webp" fetchpriority="high" />
-    <link rel="stylesheet" href="site.css?v=travelers1" />
+    <link rel="stylesheet" href="site.css?v=days1" />
     <title>游江苏 · 下一程，到江苏</title>
   </head>
   <body>
@@ -37,7 +37,7 @@
         </a>
         <nav class="main-nav" aria-label="主导航">
           <a href="#destinations">目的地</a>
-          <a href="#food">吃什么</a>
+          <a href="#food">吃喝玩乐</a>
           <a href="#heritage">水韵江苏</a>
           <a href="#planner">规划行程</a>
           <button class="share-button" type="button" data-share-site>
@@ -459,13 +459,13 @@
 
       <section class="section food-section" id="food" aria-labelledby="food-heading">
         <div class="section-heading">
-          <span class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>小红书美食灵感</span>
-          <h2 id="food-heading">到这座城，吃什么？</h2>
+          <span class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>江苏 13 城 · 吃喝玩乐</span>
+          <h2 id="food-heading">到这座城，吃什么、怎么玩？</h2>
           <p class="section-lede">
-            先看每座城市常被检索和分享的特色食物，再打开小红书查看最新笔记、排队情况和店铺位置。
+            挑一道想吃的菜、找一处想去的风景，点开小红书搜索，看看游客怎么点单、怎么走。
           </p>
         </div>
-        <div class="food-city-list" role="tablist" aria-label="选择城市查看美食推荐"></div>
+        <div class="food-city-list" role="tablist" aria-label="选择城市查看吃玩推荐"></div>
         <div class="food-panel" id="food-panel" aria-live="polite"></div>
       </section>
 
@@ -529,14 +529,14 @@
           >
           <h2 id="planner-heading">我的江苏行程</h2>
           <p>
-            选好目的地、出行人群和日期，点击“一键生成行程”。生成后也可以切换人群，看看不同的玩法。
+            选好目的地、出行人群和日期，点击“一键生成行程”。新页面会按天展示照片、游览安排和吃玩推荐。
           </p>
         </div>
 
         <div class="planner-card">
           <div class="planner-selection">
             <h3>把感兴趣的城市加入行程</h3>
-            <p class="planner-help">点击城市添加，再次点击可以移除。城市选择只保存在当前页面，来程城市和日期会写进行程分享。</p>
+            <p class="planner-help">点击城市添加，再次点击可以移除。分享行程链接时，会一并分享出发地、目的地、出行人群和日期。</p>
             <div class="city-choices" aria-label="选择想去的江苏城市">
               <button class="city-choice" type="button" data-city-choice="南京" aria-pressed="false">南京</button>
               <button class="city-choice" type="button" data-city-choice="苏州" aria-pressed="false">苏州</button>
@@ -634,25 +634,10 @@
             <p class="route-empty" id="route-empty">
               从喜欢的城市开始。选好以后，就有了一份属于你的江苏旅行灵感。
             </p>
-            <div
-              class="generated-itinerary"
-              id="generated-itinerary"
-              tabindex="-1"
-              aria-label="生成的逐日行程"
-              hidden
-            >
-              <h4 id="itinerary-heading">逐日行程草稿</h4>
-              <p class="itinerary-advice" id="itinerary-advice"></p>
-              <ol class="itinerary-days" id="itinerary-days"></ol>
-              <p class="itinerary-footnote">景点安排供参考，出发前请核对开放时间、预约要求、天气和交通。</p>
-              <button class="button-outline transport-button" type="button" data-open-transport>
-                查看火车 / 飞机到达安排 ↗
-              </button>
-            </div>
             <p class="plan-note" id="plan-note">选择城市后，可复制行程草稿并分享。</p>
             <div class="planner-actions">
               <button class="button-green" type="button" data-generate-plan>一键生成行程 ↗</button>
-              <button class="button-outline" type="button" id="share-plan">复制行程 ↗</button>
+              <button class="button-outline" type="button" id="share-plan">复制草稿</button>
             </div>
           </div>
         </div>
@@ -690,7 +675,7 @@
           </div>
           <div class="closing-actions">
             <button class="button-light" type="button" data-generate-plan>
-              一键生成行程 <span aria-hidden="true">↓</span>
+              一键生成行程 <span aria-hidden="true">↗</span>
             </button>
             <button class="button-light" type="button" data-share-site>
               分享网站 <span aria-hidden="true">↗</span>
@@ -721,7 +706,7 @@
                 >CC BY-SA 4.0</a
               >
             </li>
-            <li id="credit-suzhou-garden">
+            <li id="credit-nanjing-mausoleum">
               <a
                 href="https://commons.wikimedia.org/wiki/File:Sun_Yat-sen_Mausoleum_-_54400198691.jpg"
                 target="_blank"
@@ -736,7 +721,7 @@
                 >CC BY 2.0</a
               >
             </li>
-            <li id="credit-nanjing-mausoleum">
+            <li id="credit-suzhou-garden">
               <a
                 href="https://commons.wikimedia.org/wiki/File:Lingering_Garden_-_%E7%9F%B3%E6%9E%97%E5%B0%8F%E9%99%A2%E6%99%9A%E7%BF%A0%E5%B3%B0_20220904.jpg"
                 target="_blank"
@@ -872,9 +857,10 @@
         <div id="photo-credit"></div>
       </div>
     </dialog>
-    <script src="gallery.js?v=2" defer></script>
+    <script src="gallery.js?v=days1" defer></script>
     <script src="cities-data.js" defer></script>
-    <script src="travelers.js?v=1" defer></script>
-    <script src="site.js?v=travelers1" defer></script>
+    <script src="travelers.js?v=days1" defer></script>
+    <script src="trip.js?v=1" defer></script>
+    <script src="site.js?v=days1" defer></script>
   </body>
 </html>

@@ -16,8 +16,10 @@ const cityOutings = {
 };
 
 const travelerProfiles = {
-  any: { hint: "按常规节奏游览。选择出行人群后，行程会随之调整。" },
+  any: {
+    label: "", hint: "按常规节奏游览。选择出行人群后，行程会随之调整。" },
   solo: {
+    label: "一个人",
     hint: "留出独自探索的时间，推荐适合一人点餐的吃法。",
     order: ["street", "indoor", "stroll", "explore"],
     morning: "自由逛，选一处喜欢的地方慢慢看",
@@ -26,6 +28,7 @@ const travelerProfiles = {
     transfer: "提前查好回住处的末班车，独自换乘时随身带好行李。",
   },
   couple: {
+    label: "情侣出游",
     hint: "白天慢游，留出双人拍照和约会用餐的时间。",
     order: ["stroll", "street", "indoor", "explore"],
     morning: "一起慢游，留时间拍合照",
@@ -34,6 +37,7 @@ const travelerProfiles = {
     transfer: "尽量选择相邻座位，抵达后先寄存行李，再轻装游览。",
   },
   friends: {
+    label: "朋友结伴",
     hint: "安排结伴游览、分组探索和聚餐，提前约好集合点。",
     order: ["street", "explore", "stroll", "indoor"],
     morning: "在入口集合，先一起逛主线",
@@ -42,6 +46,7 @@ const travelerProfiles = {
     transfer: "出发前约定具体出站口，预留 20 分钟集合和清点行李。",
   },
   kids: {
+    label: "亲子游",
     hint: "每天主玩一处，优先探索体验，午间留出用餐和午睡时间。",
     order: ["explore", "indoor", "stroll", "street"],
     morning: "选孩子感兴趣的部分，先玩 1–2 小时",
@@ -50,6 +55,7 @@ const travelerProfiles = {
     transfer: "接驳额外留 30 分钟，提前确认儿童票规则及婴儿车通行路线。",
   },
   seniors: {
+    label: "陪长辈",
     hint: "优先短距离慢游，避开集中爬坡，午后留出休息时间。",
     order: ["stroll", "indoor", "street", "explore"],
     morning: "先确认平缓路线，每走约 30 分钟找地方坐一坐",
@@ -58,6 +64,7 @@ const travelerProfiles = {
     transfer: "少换乘，提前查找电梯和就近上下车点，接驳额外留 30 分钟。",
   },
   family: {
+    label: "三代同游",
     hint: "全家每天共游一处，午休后可分组活动，方便照顾孩子和长辈。",
     order: ["indoor", "stroll", "explore", "street"],
     morning: "全家选一段短线，提前找好休息区和洗手间",
@@ -66,6 +73,12 @@ const travelerProfiles = {
     transfer: "尽量选直达班次，预留 45 分钟照顾孩子和长辈，先约好集合点。",
   },
 };
+
+function preferIndoors(weather) {
+  return weather && !weather.error && (
+    weather.code >= 51 || weather.precip >= 60 || weather.max >= 35 || weather.min <= 3
+  );
+}
 
 function travelerActivities(stops, type, weatherForCity, destinations = []) {
   const profile = travelerProfiles[type];
@@ -77,9 +90,7 @@ function travelerActivities(stops, type, weatherForCity, destinations = []) {
   for (const { city, visitIndex } of stops) {
     const places = cityOutings[city];
     const weather = weatherForCity(city);
-    const indoor = weather && !weather.error && (
-      weather.code >= 51 || weather.precip >= 60 || weather.max >= 35 || weather.min <= 3
-    );
+    const indoor = preferIndoors(weather);
     const area = profile.order[visitIndex % profile.order.length];
     const spot = indoor ? places.indoor : places[area];
     destinations.push({ city, spot });
