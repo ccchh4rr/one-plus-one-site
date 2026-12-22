@@ -1230,20 +1230,24 @@ html:has(#selection-bar:not([hidden])) { scroll-padding-bottom: 6rem; }
 .food-section { background: #f3f5ef; }
 .food-city-list { display: flex; margin-top: 1.35rem; padding-bottom: 0.35rem; flex-wrap: wrap; gap: 0.45rem; }
 .food-city-button { min-height: 44px; padding: 0.4rem 0.8rem; border: 1px solid #c8d2c8; border-radius: 999px; color: var(--green-dark); background: transparent; cursor: pointer; font-size: 0.8rem; }
-.food-city-button:hover, .food-city-button[aria-selected="true"] { border-color: var(--green-dark); color: #fffefa; background: var(--green-dark); }
+.food-city-button:hover, .food-city-button[aria-pressed="true"] { border-color: var(--green-dark); color: #fffefa; background: var(--green-dark); }
 .food-panel { margin-top: 1.2rem; padding: 1.2rem; border: 1px solid #d5ddd2; border-radius: 0.6rem; background: #fffefa; }
 .food-panel h3 { margin: 0; font: 400 1.65rem/1.2 var(--serif); color: var(--green-dark); }
 .food-items { display: grid; margin-top: 0.9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
 .food-item { padding: 0.9rem; border: 1px solid #e1e6de; border-radius: 0.4rem; background: #fbfcf8; }
 .food-item h4 { margin: 0; color: var(--ink); font-size: 0.95rem; }
-.food-item p { min-height: 3.3rem; margin: 0.42rem 0 0.75rem; color: var(--muted); font-size: 0.78rem; line-height: 1.65; }
-.food-item a { display: inline-flex; align-items: center; min-height: 44px; color: #8c5734; font-size: 0.75rem; text-underline-offset: 0.18em; }
-.food-source-note { margin: 1rem 0 0; color: #526358; font-size: 0.72rem; line-height: 1.65; }
+.food-item p { margin: 0.42rem 0 0; color: var(--muted); font-size: 0.9rem; line-height: 1.75; }
+.food-item .food-route { color: var(--green); font-size: 0.84rem; font-weight: 600; }
+.food-source-note { margin: 1rem 0 0; color: var(--muted); font-size: 0.8rem; line-height: 1.65; }
+.guide-note { padding: 0.8rem 1rem; border-left: 3px solid #ad7348; border-radius: 0 0.45rem 0.45rem 0; background: #faf5eb; }
+.guide-note strong { display: block; color: #734524; font-size: 1rem; }
+.guide-note p { margin: 0.25rem 0; font-size: 0.93rem; line-height: 1.75; }
+.guide-note small { display: block; color: #705c48; font-size: 0.8rem; }
+.food-panel .guide-note { margin-bottom: 1.4rem; }
 .weather-summary { margin-top: 0.9rem; padding: 0.7rem 0.85rem; border-left: 3px solid #b77c52; color: #526358; background: #f5f7f1; font-size: 0.76rem; line-height: 1.7; }
 .food-panel .food-items + h3 { margin-top: 1.6rem; }
 @media (max-width: 760px) {
   .food-items { grid-template-columns: 1fr; }
-  .food-item p { min-height: 0; }
   .food-panel { padding: 0.9rem; }
 }
 

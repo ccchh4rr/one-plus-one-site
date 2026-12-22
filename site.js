@@ -144,41 +144,63 @@ window.addEventListener("resize", updatePosition);
 
 function initFood() {
   if (!foodCityList || !foodPanel) return;
-  data.cities.forEach((city, index) => { const button = document.createElement("button"); button.type = "button"; button.className = "food-city-button"; button.textContent = city.name; button.setAttribute("aria-selected", String(index === 0)); button.addEventListener("click", () => renderFood(city.name)); foodCityList.append(button); });
-  renderFood(data.cities[0].name);
+  for (const city of data.cities) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "food-city-button";
+    button.textContent = city.name;
+    button.setAttribute("aria-controls", foodPanel.id);
+    button.addEventListener("click", () => renderFood(city));
+    foodCityList.append(button);
+  }
+  renderFood(data.cities[0]);
 }
-function renderFood(cityName) {
-  const city = cityMap[cityName]; if (!city || !foodPanel) return;
-  foodCityList.querySelectorAll("button").forEach((button) => button.setAttribute("aria-selected", String(button.textContent === cityName)));
-  foodPanel.replaceChildren();
+
+function renderFood(city) {
+  for (const button of foodCityList.children) {
+    button.setAttribute("aria-pressed", String(button.textContent === city.name));
+  }
+  foodPanel.replaceChildren(cityGuide(city.guide));
   const sections = [
-    ["当地风味", city.food.map(({name, note}) => [name, note, "探店"])],
-    ["游玩推荐", city.plans.slice(0, 3).map(({focus, activities}) => [
-      focus, activities.map(item => item.split("｜")[1]).join(" → "), "游玩攻略"
-    ])]
+    ["当地风味", city.food],
+    ["游玩推荐", city.plans.slice(0, 3).map(plan => ({
+      name: plan.focus,
+      route: plan.activities
+        .filter(line => !line.startsWith("提示｜") && !line.includes("预留往返"))
+        .map(line => line.split("｜")[1]).join(" → "),
+      note: plan.tip
+    }))]
   ];
   for (const [label, entries] of sections) {
     const heading = document.createElement("h3");
     heading.textContent = city.name + " · " + label;
     const list = document.createElement("div");
     list.className = "food-items";
-    for (const [name, detail, topic] of entries) {
+    for (const {name, route, note} of entries) {
       const item = document.createElement("article");
       item.className = "food-item";
       const title = document.createElement("h4");
       title.textContent = name;
-      const description = document.createElement("p");
-      description.textContent = detail;
-      item.append(title, description, redSearch(city.name, name + " " + topic, "小红书搜" + topic));
+      item.append(title);
+      if (route) {
+        const path = document.createElement("p");
+        path.className = "food-route";
+        path.textContent = route;
+        item.append(path);
+      }
+      const detail = document.createElement("p");
+      detail.textContent = note;
+      item.append(detail);
       list.append(item);
     }
     foodPanel.append(heading, list);
   }
   const note = document.createElement("p");
   note.className = "food-source-note";
-  note.textContent = "推荐由本站整理。链接打开小红书关键词搜索，查看笔记可能需要登录。";
+  note.textContent = "菜品和路线由本站整理，参考 TravelChinaGuide 江苏城市指南。到店前请确认营业时间和当日供应。";
   foodPanel.append(note);
 }
+
 async function shareCurrentPage() {
   const shareUrl = new URL(siteUrl);
   const view = activeFilter().dataset.filter;

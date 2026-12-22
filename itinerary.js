@@ -54,22 +54,6 @@ function makeStops({selectedCities, startDate, endDate}) {
   return days;
 }
 
-const playTips = {
-  南京: ["从陵门沿中轴线向上走，回望石阶和树梢，音乐台可单独留出拍照时间。", "进馆先挑一两个展厅，下午从玄武门一带看城墙与湖面。", "老门东适合傍晚逛小巷，天黑后再看秦淮河灯影。", "先在南岸看长江大桥，再核对过江交通和浦口老火车站片区开放范围。"],
-  苏州: ["在留园沿长廊找漏窗取景，到山塘街再从桥头看河两岸。", "清早先逛拙政园，留意水面倒影，午后到平江路听评弹。", "只选一座古镇，沿河道慢走，想坐船先问清码头、票价和末班时间。", "上午的山景与金鸡湖相距较远，留出横穿城区的时间，傍晚再到湖边。"],
-  无锡: ["从长春桥看水中倒影，花期之外也可以沿湖看远处的三山岛。", "在寄畅园看叠石和池水，傍晚去南长街桥头等亮灯。", "把拈花湾放到下午，先核对当日演出时间和返程交通。", "在南长街沿运河散步，午后看展，傍晚再去蠡湖看落日。"],
-  扬州: ["从五亭桥侧面拍桥洞和倒影，走累了可在湖边休息。", "个园看四季假山，何园看复道回廊，半天选一座细逛。", "提前预约运河博物馆，先看船舶展，再到三湾看真实河道。", "先了解扬州汉代历史，再到宋夹城挑一段临水的步道。"],
-  盐城: ["沿园区开放线路找鹿群，带望远镜远观，避免靠近或投喂。", "先查潮汐表和观鸟区开放信息，拍鸟尽量使用长焦。", "先看制盐工艺，再到串场河畔找老水道的痕迹。"],
-  徐州: ["在博物馆看汉代玉器，下午到云龙湖小南湖拍桥影。", "对照墓道布局看汉墓，再到汉文化景区看陶俑阵列。", "从戏马台俯看老城，沿街走到回龙窝看老宅与砖墙。"],
-  常州: ["红梅公园里找文笔塔的取景角度，傍晚到青果巷看临河老宅。", "入园前核对项目身高限制，先挑两三个想玩的项目。", "看完常州博物馆，到东坡公园沿古运河走一小段。"],
-  南通: ["沿濠河找桥与楼阁的倒影，博物苑庭园和展馆可分开逛。", "体力充足再登狼山，下山后到滨江公园看江上来往船只。", "沿紫琅湖挑一段亲水步道，不必绕完整圈。"],
-  连云港: ["先查景区接驳线路，想去水帘洞可以把体力留给山间步道。", "在海州古城看鼓楼，再去连岛，海边活动先确认风浪和开放范围。", "在孔望山看摩崖石刻，傍晚到盐河巷看夜景。"],
-  淮安: ["沿里运河看码头和桥梁，到河下古镇再走石板巷。", "先预约纪念馆，再去故居，给展陈和院落各留一段时间。", "先确认湿地入口和往返车程，带望远镜沿开放栈道观察水鸟。"],
-  镇江: ["看金山的塔影，下午到西津渡沿石阶找古渡口的印记。", "从北固楼看江面，去焦山前先核对渡船班次。", "博物馆看历史展，南山选一段短步道，留时间吃锅盖面。"],
-  泰州: ["从望海楼看河湾，再去对岸桃园找拍楼和水面倒影的角度。", "先查游船班次，沿开放栈道慢走观察芦苇和水鸟。", "早茶后挑一处园林看花窗，下午去老街找传统糕点。"],
-  宿迁: ["先在项王故里听一段楚汉故事，傍晚到古黄河边散步。", "按日落时间倒推到湖边的时间，提前选好开阔的观景位置。", "花期先查园区花讯，时间有限可乘园内接驳车。"],
-};
-
 // Each city lists indoor, stroll, explore and street ideas in that order.
 const outingTips = {
   南京: ["先去历史馆找六朝文物，带孩子可以把看展变成寻找动物纹样的小游戏。", "从玄武门进园，沿环洲看湖和城墙，在近岸长椅歇脚后原路返回。", "红山园内有坡道，先看导览图，挑两三个相邻场馆观察动物进食和活动。", "从老门东牌坊走进街巷，沿石板路找砖雕和木窗，天黑后再拍灯笼。"],
@@ -111,6 +95,16 @@ function buildDays() {
   }
   // Give matching photos priority, then fill remaining days without reusing pictures.
   for (const [city, stops] of byCity) {
+    // Show the city note once, preferably on the day visiting its neighborhood.
+    const {guide, plans} = cityMap[city];
+    const nearby = stops.find(({choice}) => {
+      if (!choice) return false;
+      const route = plans[choice.planIndex];
+      const places = route ? route.activities.join("") : choice.spot;
+      return guide.near.some(place => places.includes(place));
+    });
+    const guideStop = nearby || stops[0];
+    guideStop.guideLabel = nearby ? "顺路参考" : city + "备选";
     const available = tripPhotos[city].slice();
     for (const stop of stops) {
       const route = cityMap[city].plans[stop.choice?.planIndex];
@@ -159,26 +153,27 @@ function gallery({city, photos}) {
   return figure;
 }
 
-function suggestions(day, {city, visitIndex, choice}) {
-  const {food} = cityMap[city];
-  const dish = food[visitIndex % food.length];
-  const other = food[(visitIndex + 1) % food.length];
+function suggestions(day, {city, visitIndex, choice, guideLabel}) {
+  const {food, plans, guide} = cityMap[city];
   const box = element("div", "suggestions");
   const name = day.cities.length > 1 ? city + " · " : "";
   const play = element("div", "tip");
   if (choice) {
-    const query = day.destinations.find(stop => stop.city === city).spot;
-    const tip = choice.tip || playTips[city][choice.planIndex];
-    play.append(element("strong", "", name + "怎么玩"), element("p", "", tip),
-      redSearch(city, query + " " + travelerProfiles[trip.type].label + " 游玩攻略", "小红书搜「" + query + "」"));
+    const tip = choice.tip || plans[choice.planIndex].tip;
+    play.append(element("strong", "play-title", name + "怎么玩 · " + choice.spot), element("p", "", tip));
   } else {
     play.append(element("strong", "", "自由安排"), element("p", "", "想继续游览，可以返回修改行程，增加一座顺路的城市。"));
   }
   const eat = element("div", "tip");
-  eat.append(element("strong", "", name + "吃什么"), element("p", "", dish.name + "。" + dish.note),
-    redSearch(city, dish.name + " 探店", "小红书搜「" + dish.name + "」"),
-    redSearch(city, other.name + " 探店", "也试试「" + other.name + "」"));
+  eat.append(element("strong", "", name + "吃什么"));
+  for (const index of [visitIndex, visitIndex + 1]) {
+    const dish = food[index % food.length];
+    const detail = element("p", "dish");
+    detail.append(element("b", "", dish.name), " · " + dish.note);
+    eat.append(detail);
+  }
   box.append(play, eat);
+  if (guideLabel) box.append(cityGuide(guide, guideLabel + " · "));
   return box;
 }
 
@@ -268,9 +263,10 @@ function showWeather() {
   days.forEach((day, i) => {
     const old = previous[i];
     let article = document.getElementById("day-" + i);
-    const photosChanged = day.stops.some((stop, n) =>
+    const detailsChanged = day.stops.some((stop, n) =>
+      stop.guideLabel !== old.stops[n].guideLabel ||
       stop.photos.map(photo => photo.full).join() !== old.stops[n].photos.map(photo => photo.full).join());
-    if (photosChanged || day.activities.join() !== old.activities.join()) {
+    if (detailsChanged || day.activities.join() !== old.activities.join()) {
       const updated = showDay(day, i);
       article.replaceWith(updated);
       article = updated;
@@ -302,10 +298,12 @@ function updateWarning() {
 async function copyTrip() {
   const text = [document.title, Array.from(document.querySelectorAll("#details span"), el => el.textContent).join(" · "), location.href];
   for (const [index, day] of days.entries()) {
-    text.push("", day.label + "｜" + day.cities.join(" → "), ...day.activities,
-      document.querySelector("#day-" + index + " .weather").innerText);
-    for (const link of document.querySelectorAll("#day-" + index + " .tip a")) {
-      text.push(new URL(link.href).searchParams.get("keyword") + " " + link.href);
+    const article = document.getElementById("day-" + index);
+    text.push("", day.label + "｜" + day.cities.join(" → "),
+      ...day.activities.filter(line => !line.startsWith("美食｜")),
+      article.querySelector(".weather").innerText);
+    for (const section of article.querySelectorAll(".meal, .tip, .guide-note")) {
+      text.push(section.innerText.replace(/\n+/g, "\n"));
     }
   }
   const draft = text.join("\n");

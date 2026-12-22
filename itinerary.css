@@ -8,7 +8,7 @@
 }
 .trip-bar .wrap { min-height: 4.3rem; font-size: .9rem; color: var(--green-dark); }
 .trip-bar a { text-decoration: none; padding-block: .6rem; }
-.trip-bar a:hover, .tip a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.trip-bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
 #copy, #day-select { cursor: pointer; border-radius: 2rem; padding: .55rem 1.2rem; }
 #copy { color: white; border: none; background: var(--green-dark); }
 #copy:hover { background: var(--green); }
@@ -39,11 +39,12 @@ h1 { margin: .45rem 0; font: 500 clamp(2rem, 4vw, 3.1rem)/1.32 var(--serif); col
 .day .city-gallery img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
 .day .city-gallery span { font-size: .78rem; }
 .day .city-gallery a:first-child span { font: 500 1rem var(--sans); }
-.suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; border-top: 1px solid var(--line); margin-top: 1.55rem; padding-top: 1.25rem; }
+.suggestions { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.8rem; border-top: 1px solid var(--line); margin-top: 1.55rem; padding-top: 1.25rem; }
 .tip { min-width: 0; }
 .tip strong { color: var(--green-dark); font-size: 1.05rem; }
 .tip p { color: #475a4f; font-size: .91rem; margin: .3rem 0 .45rem; }
-.tip a { display: inline-block; color: #a43336; text-decoration: none; font-size: .82rem; margin-right: .7rem; padding-block: .22rem; }
+.dish b { color: var(--ink); font-weight: 600; }
+.suggestions .guide-note { grid-column: 1 / -1; }
 .option { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .option .suggestions { grid-template-columns: 1fr; gap: .8rem; margin: 0; padding: 0; border: 0; }
 footer { color: var(--muted); font-size: .8rem; margin-bottom: 3rem; }

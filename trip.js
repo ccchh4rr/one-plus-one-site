@@ -44,13 +44,17 @@ function readTrip() {
   return {selectedCities, type, origin: (params.get("from") || "").slice(0, 30), startDate, endDate};
 }
 
-function redSearch(city, topic, text) {
-  const link = document.createElement("a");
-  link.href = window.JIANGSU_DATA.xhsSearchBase + encodeURIComponent(city + " " + topic);
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = text + " ↗";
-  return link;
+function cityGuide({title, text, source}, prefix = "") {
+  const note = document.createElement("aside");
+  note.className = "guide-note";
+  const heading = document.createElement("strong");
+  heading.textContent = prefix + title;
+  const body = document.createElement("p");
+  body.textContent = text;
+  const credit = document.createElement("small");
+  credit.textContent = source ? "参考 · " + source : "本站整理";
+  note.append(heading, body, credit);
+  return note;
 }
 
 const siteStatus = document.querySelector("#site-status");
