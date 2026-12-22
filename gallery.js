@@ -2,7 +2,7 @@
   const viewer = document.querySelector(".photo-viewer");
   if (!viewer?.showModal) return;
   const scroll = viewer.querySelector(".photo-scroll");
-  const image = viewer.querySelector("#photo-full");
+  let image = viewer.querySelector("#photo-full");
   const zoom = viewer.querySelector("#photo-zoom");
   let photos = [];
   let index = 0;
@@ -22,54 +22,141 @@
     scroll.scrollTop = (scroll.scrollHeight - scroll.clientHeight) / 2;
   }
 
-  function show(position) {
+  const status = viewer.querySelector("#photo-status");
+  const map = viewer.querySelector("#photo-map");
+  // Some photo titles describe the view or an exhibit, not a searchable place.
+  const locations = {
+    "夫子庙夜景": "夫子庙", "大运河全景": "京杭大运河苏州段", "太湖远眺": "宝界山",
+    "何园船厅": "何园", "滨海湿地": "中华麋鹿园", "花街夜景": "欧风花街",
+    "云龙湖·小南湖": "云龙湖小南湖", "汉兵马俑": "汉兵马俑博物馆",
+    "狮子山汉墓金缕玉衣": "徐州博物馆", "钟楼与谯楼": "南通钟楼",
+    "黄海日出": "连云港海滨", "连岛海滨": "连岛景区", "金山慈寿塔": "金山寺",
+    "凤城河·桃园": "凤城河桃园", "骆马湖落日": "骆马湖", "泗阳·泗水阁": "泗阳泗水阁",
+  };
+  let city;
+  let request = 0;
+  const cache = new Map();
+
+  function load(photo, priority) {
+    let frame = cache.get(photo.full);
+    if (!frame) {
+      frame = new Image();
+      frame.alt = city + " · " + photo.title;
+      frame.draggable = false;
+      frame.fetchPriority = priority;
+      frame.src = photo.full;
+      cache.set(photo.full, frame);
+    } else if (priority === "high") {
+      frame.fetchPriority = priority;
+    }
+    return frame;
+  }
+
+  async function show(position) {
+    const ticket = ++request;
     index = (position + photos.length) % photos.length;
-    const link = photos[index];
-    const title = link.querySelector("img").alt;
+    const photo = photos[index];
     setZoom(false);
     zoom.disabled = true;
-    image.alt = title;
-    image.src = link.href;
-    viewer.querySelector("#photo-heading").textContent = title;
-    viewer.querySelector("#photo-caption").textContent = link.dataset.caption;
+    scroll.setAttribute("aria-busy", "true");
+    status.textContent = "正在加载大图…";
+    viewer.querySelector("#photo-heading").textContent = photo.title;
+    viewer.querySelector("#photo-caption").textContent = photo.caption;
     viewer.querySelector("#photo-number").textContent = (index + 1) + " / " + photos.length;
-    const source = document.getElementById(link.dataset.credit);
+    const spot = locations[photo.title] || photo.title;
+    const query = spot.includes(city) ? spot : city + spot;
+    map.href = "https://map.baidu.com/search/" + encodeURIComponent(query) + "/";
+    map.textContent = "看" + spot + "地图 ↗";
+    const source = document.getElementById(photo.credit);
     const credit = viewer.querySelector("#photo-credit");
     if (source) {
       credit.replaceChildren("图片来源 · ", ...Array.from(source.childNodes, node => node.cloneNode(true)));
     } else {
       const details = document.createElement("a");
-      details.href = "index.html#" + link.dataset.credit;
+      details.href = "index.html#" + photo.credit;
       details.target = "_blank";
       details.rel = "noopener";
       details.textContent = "查看图片作者、来源与许可 ↗";
       credit.replaceChildren(details);
     }
+
+    const frame = load(photo, "high");
+    for (const delta of [-1, 1]) {
+      load(photos[(index + delta + photos.length) % photos.length], "low");
+    }
+    try {
+      await frame.decode();
+      if (ticket !== request) return;
+      frame.className = frame.naturalHeight > frame.naturalWidth ? "vertical-photo" : "";
+      frame.id = "photo-full";
+      image.replaceWith(frame);
+      image = frame;
+      zoom.disabled = false;
+      status.textContent = "";
+    } catch {
+      if (ticket !== request) return;
+      cache.delete(photo.full);
+      preview(photo.thumb, photo.title);
+      status.textContent = "大图加载失败，请稍后重试";
+    }
+    scroll.setAttribute("aria-busy", "false");
   }
 
-  function open(links, city, position) {
-    photos = links;
-    viewer.querySelector("#photo-city").textContent = city;
-    show(position);
-    viewer.showModal();
+  function preview(src, title) {
+    const thumb = new Image();
+    thumb.id = "photo-full";
+    thumb.alt = title;
+    thumb.draggable = false;
+    thumb.src = src;
+    image.replaceWith(thumb);
+    image = thumb;
   }
 
   document.addEventListener("click", event => {
-    const link = event.target.closest(".city-gallery a[data-credit]");
+    const link = event.target.closest(".destination-gallery, .city-gallery a[data-credit]");
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const city = link.closest("[data-city]").dataset.city;
-    const links = [...document.querySelectorAll(".city-gallery a[data-credit]")]
-      .filter(item => item.closest("[data-city]").dataset.city === city);
-    open(links, city, links.indexOf(link));
+    city = link.closest("[data-city]").dataset.city;
+    photos = tripPhotos[city];
+    let position;
+    if (link.classList.contains("destination-gallery")) {
+      position = Number(event.target.closest("[data-index]")?.dataset.index || 0);
+    } else {
+      // The itinerary can spread a city's photographs over several days.
+      const links = [...document.querySelectorAll(".city-gallery a[data-credit]")]
+        .filter(item => item.closest("[data-city]").dataset.city === city);
+      photos = links.map(item => tripPhotos[city].find(photo => photo.credit === item.dataset.credit));
+      position = links.indexOf(link);
+    }
+    const thumb = link.querySelectorAll("img")[position] || link.querySelector("img");
+    preview(thumb.currentSrc || photos[position].thumb, photos[position].title);
+    viewer.querySelector("#photo-city").textContent = city;
+    viewer.showModal();
+    show(position);
   });
-  document.querySelectorAll(".city-gallery a").forEach(link => link.setAttribute("aria-haspopup", "dialog"));
-  image.addEventListener("load", () => {
-    image.classList.toggle("vertical-photo", image.naturalHeight > image.naturalWidth);
-    zoom.disabled = false;
+  viewer.addEventListener("close", () => {
+    if (viewer.open) return;
+    ++request;
+    cache.clear();
+    setZoom(false);
+    touch = null;
   });
-  image.addEventListener("error", () => {
-    image.alt = "暂时无法加载大图，可点击下方图片来源。";
+
+  let drag;
+  scroll.addEventListener("pointerdown", event => {
+    if (event.pointerType !== "mouse" || event.button !== 0 || !scroll.classList.contains("zoomed")) return;
+    event.preventDefault();
+    scroll.setPointerCapture(event.pointerId);
+    scroll.classList.add("dragging");
+    drag = { x: event.clientX, y: event.clientY, left: scroll.scrollLeft, top: scroll.scrollTop };
+  });
+  scroll.addEventListener("pointermove", event => {
+    if (!drag || !scroll.hasPointerCapture(event.pointerId)) return;
+    scroll.scrollTo(drag.left + drag.x - event.clientX, drag.top + drag.y - event.clientY);
+  });
+  scroll.addEventListener("lostpointercapture", () => {
+    drag = null;
+    scroll.classList.remove("dragging");
   });
   zoom.addEventListener("click", () => setZoom(!scroll.classList.contains("zoomed")));
   const close = viewer.querySelector("#photo-close");

@@ -23,19 +23,125 @@ function selectedTravelers() {
   };
 }
 
+const planner = document.querySelector("#planner");
+const selectionBar = document.querySelector("#selection-bar");
+const selectionToggle = document.querySelector("#selection-toggle");
+const selectedList = document.querySelector("#selected-list");
+const counts = document.querySelectorAll("[data-city-count]");
+const menu = document.querySelector("#menu-toggle");
+const navLinks = [...document.querySelectorAll("#nav-links a")];
+const sections = navLinks.map(link => document.querySelector(link.hash));
+const header = document.querySelector(".site-header");
+let currentSection = -1;
+
+function expandSelection(expanded) {
+  selectionToggle.setAttribute("aria-expanded", String(expanded));
+  selectedList.hidden = !expanded;
+}
+
+function updatePosition() {
+  // Use the sticky header as the reference point, including on short screens.
+  const edge = header.offsetHeight + 32;
+  const active = sections.findIndex(section => {
+    const box = section.getBoundingClientRect();
+    return box.top <= edge && box.bottom > edge;
+  });
+  if (active !== currentSection) {
+    navLinks[currentSection]?.removeAttribute("aria-current");
+    navLinks[active]?.setAttribute("aria-current", "location");
+    currentSection = active;
+  }
+  const hide = !selectedCities.length || planner.getBoundingClientRect().top < window.innerHeight * 0.65;
+  if (selectionBar.hidden !== hide) {
+    selectionBar.hidden = hide;
+    if (hide) expandSelection(false);
+  }
+}
+
+function syncCities() {
+  const count = selectedCities.length;
+  for (const label of counts) label.textContent = "已选 " + count + " 城";
+  routeList.hidden = !count;
+  routeEmpty.hidden = count > 0;
+  routeList.replaceChildren();
+  selectedList.replaceChildren();
+  for (const city of selectedCities) {
+    const stop = document.createElement("li");
+    stop.textContent = city;
+    routeList.append(stop);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = city + " ×";
+    remove.setAttribute("aria-label", "移除" + city);
+    remove.addEventListener("click", () => {
+      const order = selectedCities.indexOf(city);
+      toggleCity(city);
+      const next = selectedList.children[order] || selectedList.lastElementChild;
+      if (next) next.focus();
+      else {
+        const cardButton = cityButtons.find(button => button.dataset.addCity === city);
+        (cardButton.offsetWidth ? cardButton : activeFilter()).focus();
+      }
+    });
+    selectedList.append(remove);
+  }
+  for (const button of cityButtons) {
+    const city = button.dataset.cityChoice || button.dataset.addCity;
+    button.setAttribute("aria-pressed", String(selectedCities.includes(city)));
+  }
+  updatePosition();
+}
+
 function updateRoute() {
   const travelers = selectedTravelers();
-  travelerHint.textContent = travelers.hint;
-  routeList.replaceChildren(); routeList.hidden = selectedCities.length === 0; routeEmpty.hidden = selectedCities.length > 0;
-  selectedCities.forEach((city) => { const stop = document.createElement("li"); stop.textContent = city; routeList.append(stop); });
-  cityButtons.forEach((button) => { const city = button.dataset.cityChoice || button.dataset.addCity; const selected = selectedCities.includes(city); button.setAttribute("aria-pressed", String(selected)); if (button.dataset.addCity) button.textContent = selected ? "✓ 已加入" : "＋ 加入行程"; });
+  if (travelerHint.textContent !== travelers.hint) travelerHint.textContent = travelers.hint;
   const details = [];
   if (travelers.label) details.push("出行人群：" + travelers.label);
   if (originCity.value.trim()) details.push(`来程城市：${originCity.value.trim()}`);
   if (tripStart.value && tripEnd.value) details.push(`${formatDate(tripStart.value)} 至 ${formatDate(tripEnd.value)}，共${countTripDays(tripStart.value, tripEnd.value)}天`); else if (tripStart.value) details.push(`${formatDate(tripStart.value)}出发，返程日期待定`); else if (tripEnd.value) details.push(`返程日期：${formatDate(tripEnd.value)}（出发日期待定）`);
   const note = document.querySelector("#plan-note"); note.textContent = details.length && selectedCities.length ? details.join(" · ") : selectedCities.length ? "城市顺序已选好。填写来程城市和日期后，也会一并写进分享草稿。" : "选择城市后，可复制行程草稿并分享。";
 }
-function toggleCity(city) { const i = selectedCities.indexOf(city); if (i < 0) selectedCities.push(city); else selectedCities.splice(i, 1); updateRoute(); }
+function toggleCity(city) {
+  const i = selectedCities.indexOf(city);
+  if (i < 0) selectedCities.push(city);
+  else selectedCities.splice(i, 1);
+  syncCities();
+  updateRoute();
+  announce((i < 0 ? "已加入" : "已移除") + city + "，当前共 " + selectedCities.length + " 城");
+}
+
+selectionToggle.addEventListener("click", () => expandSelection(selectedList.hidden));
+menu.addEventListener("click", () => {
+  menu.setAttribute("aria-expanded", String(menu.getAttribute("aria-expanded") !== "true"));
+});
+document.addEventListener("click", event => {
+  if (!menu.contains(event.target)) menu.setAttribute("aria-expanded", "false");
+  if (!event.composedPath().includes(selectionBar)) {
+    expandSelection(false);
+  }
+  if (event.target.closest('a[href="#planner"]')) {
+    expandSelection(false);
+    planner.focus({ preventScroll: true });
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (menu.getAttribute("aria-expanded") === "true") {
+    menu.setAttribute("aria-expanded", "false");
+    menu.focus();
+  }
+  if (!selectedList.hidden) {
+    expandSelection(false);
+    selectionToggle.focus();
+  }
+});
+document.addEventListener("focusin", event => {
+  if (!event.target.closest(".main-nav")) menu.setAttribute("aria-expanded", "false");
+  if (!selectionBar.contains(event.target)) expandSelection(false);
+});
+window.addEventListener("scroll", updatePosition, { passive: true });
+window.addEventListener("resize", updatePosition);
+
 function initFood() {
   if (!foodCityList || !foodPanel) return;
   data.cities.forEach((city, index) => { const button = document.createElement("button"); button.type = "button"; button.className = "food-city-button"; button.textContent = city.name; button.setAttribute("aria-selected", String(index === 0)); button.addEventListener("click", () => renderFood(city.name)); foodCityList.append(button); });
@@ -73,10 +179,118 @@ function renderFood(cityName) {
   note.textContent = "推荐由本站整理。链接打开小红书关键词搜索，查看笔记可能需要登录。";
   foodPanel.append(note);
 }
-async function shareCurrentPage() { const shareData = { title: "游江苏 · 下一程，到江苏", text: "看看江苏的古城、园林、湖山和海岸，挑一座心动的城。", url: siteUrl }; if (navigator.share) { try { await navigator.share(shareData); return; } catch (error) { if (error.name === "AbortError") return; } } if (await copyOrPrompt(shareData.url)) announce("网页链接已复制，可以分享给同行的朋友了。"); else openManualCopy(shareData.url); }
+async function shareCurrentPage() {
+  const shareUrl = new URL(siteUrl);
+  const view = activeFilter().dataset.filter;
+  if (view !== "all") {
+    shareUrl.searchParams.set("view", view);
+    shareUrl.hash = "destinations";
+  }
+  const shareData = { title: "游江苏 · 下一程，到江苏", text: "看看江苏的古城、园林、湖山和海岸，挑一座心动的城。", url: shareUrl.href };
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  if (await copyOrPrompt(shareData.url)) announce("网页链接已复制，可以分享给同行的朋友了。");
+  else openManualCopy(shareData.url);
+}
 
 const today = localDateString(); tripStart.min = today; tripEnd.min = today;
-filterButtons.forEach((button) => button.addEventListener("click", () => { filterButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button))); const filter = button.dataset.filter; destinationCards.forEach((card) => { card.hidden = filter !== "all" && !card.dataset.categories.split(" ").includes(filter); }); }));
+const smallScreen = matchMedia("(max-width: 560px)");
+const expandCities = document.querySelector("#show-cities");
+const clearFilter = document.querySelector("#clear-filter");
+const resultStatus = document.querySelector("#filter-result");
+const previewSize = 6;
+let expanded = false;
+
+// A theme matches the label printed on the card. No separate category list.
+const matches = new Map();
+for (const button of filterButtons) {
+  const label = button.querySelector("span").textContent;
+  const cards = destinationCards.filter(card => button.dataset.filter === "all" ||
+    [...card.querySelectorAll(".city-tags span")].some(tag => tag.textContent === label));
+  matches.set(button, cards);
+  const count = document.createElement("span");
+  count.textContent = " " + cards.length;
+  button.append(count);
+}
+
+function activeFilter() {
+  const view = new URL(location.href).searchParams.get("view");
+  return filterButtons.find(button => button.dataset.filter === view) || filterButtons[0];
+}
+
+function renderCities() {
+  const active = activeFilter();
+  const all = active.dataset.filter === "all";
+  const cards = matches.get(active);
+  const compact = all && smallScreen.matches && cards.length > previewSize;
+  const visible = compact && !expanded ? cards.slice(0, previewSize) : cards;
+  for (const button of filterButtons) button.setAttribute("aria-pressed", String(button === active));
+  for (const card of destinationCards) card.hidden = !visible.includes(card);
+  const theme = all ? "" : active.firstElementChild.textContent + " · ";
+  resultStatus.textContent = theme + "共 " + cards.length + " 座城市" +
+    (visible.length < cards.length ? "，已显示 " + visible.length + " 座" : "");
+  clearFilter.hidden = all;
+  document.querySelector("#city-grid").classList.toggle("expanded", compact && expanded);
+  expandCities.hidden = !compact;
+  expandCities.setAttribute("aria-expanded", String(expanded));
+  expandCities.textContent = expanded ? "收起至前 " + previewSize + " 城 ↑" : "展开全部 " + cards.length + " 城 ↓";
+  updatePosition();
+}
+
+function filterBy(button) {
+  if (button === activeFilter()) return;
+  const url = new URL(location.href);
+  if (button.dataset.filter === "all") url.searchParams.delete("view");
+  else url.searchParams.set("view", button.dataset.filter);
+  url.hash = "destinations";
+  history.pushState(null, "", url);
+  expanded = false;
+  renderCities();
+}
+for (const button of filterButtons) button.addEventListener("click", () => filterBy(button));
+clearFilter.addEventListener("click", () => {
+  filterBy(filterButtons[0]);
+  filterButtons[0].focus({preventScroll: true});
+});
+expandCities.addEventListener("click", () => {
+  expanded = !expanded;
+  renderCities();
+  if (expanded) {
+    destinationCards[previewSize].querySelector("a").focus({ preventScroll: true });
+    destinationCards[previewSize].scrollIntoView({block: "nearest"});
+  } else {
+    expandCities.scrollIntoView({block: "center"});
+  }
+});
+window.addEventListener("popstate", renderCities);
+smallScreen.addEventListener("change", renderCities);
+renderCities();
+
+function loadGallery(gallery) {
+  for (const image of gallery.querySelectorAll("img[data-src]")) {
+    if (image.dataset.srcset) image.srcset = image.dataset.srcset;
+    image.src = image.dataset.src;
+  }
+}
+const galleries = document.querySelectorAll(".destination-gallery");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      loadGallery(entry.target);
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: Math.round(innerHeight * 0.4) + "px 0px" });
+  galleries.forEach(gallery => observer.observe(gallery));
+} else {
+  galleries.forEach(loadGallery);
+}
 cityButtons.forEach((button) => button.addEventListener("click", () => toggleCity(button.dataset.cityChoice || button.dataset.addCity)));
 travelerOptions.addEventListener("change", updateRoute);
 originCity.addEventListener("input", updateRoute);
@@ -123,6 +337,7 @@ function restoreTrip() {
 }
 initFood();
 restoreTrip();
+syncCities();
 updateRoute();
 if (location.hash.startsWith("#credit-")) {
   document.querySelector(".image-credits").open = true;

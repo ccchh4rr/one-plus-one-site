@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#234438" />
     <meta name="robots" content="noindex" />
     <title>我的江苏行程 · 游江苏</title>
-    <link rel="stylesheet" href="site.css?v=days1" />
+    <link rel="stylesheet" href="site.css?v=cities1" />
     <link rel="stylesheet" href="itinerary.css?v=2" />
   </head>
   <body>
@@ -74,13 +74,17 @@
       </div>
       <div class="photo-stage">
         <div class="photo-scroll" tabindex="0" aria-label="实景照片，放大后可滚动查看细节">
-          <img id="photo-full" alt="" />
+          <img id="photo-full" alt="" draggable="false" />
         </div>
+        <div id="photo-status" role="status"></div>
         <button type="button" id="photo-prev" aria-label="上一张">‹</button>
         <button type="button" id="photo-next" aria-label="下一张">›</button>
       </div>
       <div class="photo-description" aria-live="polite">
-        <h2 id="photo-heading"></h2>
+        <div class="photo-title">
+          <h2 id="photo-heading"></h2>
+          <a id="photo-map" target="_blank" rel="noopener noreferrer"></a>
+        </div>
         <p id="photo-caption"></p>
         <div id="photo-credit"></div>
       </div>
@@ -91,6 +95,6 @@
     <script src="photos.js?v=1" defer></script>
     <script src="visits.js?v=1" defer></script>
     <script src="itinerary.js?v=2" defer></script>
-    <script src="gallery.js?v=days2" defer></script>
+    <script src="gallery.js?v=cities1" defer></script>
   </body>
 </html>
