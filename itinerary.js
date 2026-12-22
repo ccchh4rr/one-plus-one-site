@@ -2,27 +2,39 @@ function weatherLabel(code) {
   if (code === 0) return "晴";
   if ([1, 2, 3].includes(code)) return "多云";
   if ([45, 48].includes(code)) return "雾";
-  if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return "有雨";
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return "雨夹雪或雪";
-  if ([95, 96, 99].includes(code)) return "雷雨";
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "有雨";
+  if ((code >= 71 && code <= 77) || [85, 86].includes(code)) return "有雪";
+  if (code >= 95 && code <= 99) return "雷雨";
+  if (code >= 80 && code < 95) return "有降水";
   return "天气待定";
 }
-function weatherAdvice(entry) {
+
+function weatherAdvice(entry, stop) {
   if (!entry) return "天气待查询，出发前复核";
   if (entry.outOfRange) return "超出预报范围，临近出发再查";
   if (entry.error) return "天气接口暂时不可用，出发前复核";
-  if ([71, 73, 75, 77, 85, 86].includes(entry.code)) return "有雨夹雪或降雪，优先室内景点并注意路面湿滑";
-  if (entry.code >= 95) return "有雷雨风险，避免山地、湖岸和空旷地带";
-  if (entry.precip >= 60 || entry.code >= 51) return "有降雨，优先博物馆、古建室内空间，户外留雨具";
-  if (entry.max >= 35) return "高温，避开正午长距离步行，安排室内与晚间活动";
-  if (entry.min <= 3) return "低温，缩短清晨户外停留并增加室内休息";
-  if (entry.max >= 30) return "偏热，户外景点尽量安排在上午或傍晚";
-  return "温度适中，可按原计划游览，留意临时预警";
+  if (preferIndoors(entry)) {
+    if (entry.code >= 95 && entry.code <= 99) return "有雷雨风险，已安排室内活动，避开空旷地带";
+    return "有降水风险，已安排室内活动，接驳时备好雨具";
+  }
+  const timing = outdoorTiming(entry);
+  const snow = entry.code >= 71 && entry.code <= 77;
+  if (timing && !stop?.choice?.indoor) {
+    return weatherWindows[timing].advice + (snow ? "，留意积雪和路面结冰" : "");
+  }
+  if (timing) return (timing === "hot" ? "高温" : "低温") + "，保留原定室内活动，注意接驳时的体感温度";
+  if (snow) return "留意积雪和路面结冰，出发前核对预警";
+  if (entry.max >= 30) return "偏热，外出注意防晒补水";
+  return "出发前留意临时天气预警";
 }
+
 function weatherText(entry) {
   if (!entry || entry.error) return "天气待出发前复核";
-  if (entry.current) return `${weatherLabel(entry.code)} 当前${Math.round(entry.max)}℃`;
-  return `${weatherLabel(entry.code)} ${Math.round(entry.min)}–${Math.round(entry.max)}℃，降水概率${entry.precip ?? "—"}%`;
+  const label = weatherLabel(entry.code);
+  if (entry.current) return Number.isFinite(entry.max) ? label + " 当前" + entry.max + "℃" : label;
+  const temps = Number.isFinite(entry.min) && Number.isFinite(entry.max) ? entry.min + "–" + entry.max + "℃" : "";
+  const rain = Number.isFinite(entry.precip) ? "降水概率" + entry.precip + "%" : "";
+  return [label, temps, rain].filter(Boolean).join("，");
 }
 
 const cityMap = window.JIANGSU_CITY_MAP;
@@ -54,32 +66,14 @@ function makeStops({selectedCities, startDate, endDate}) {
   return days;
 }
 
-// Each city lists indoor, stroll, explore and street ideas in that order.
-const outingTips = {
-  南京: ["先去历史馆找六朝文物，带孩子可以把看展变成寻找动物纹样的小游戏。", "从玄武门进园，沿环洲看湖和城墙，在近岸长椅歇脚后原路返回。", "红山园内有坡道，先看导览图，挑两三个相邻场馆观察动物进食和活动。", "从老门东牌坊走进街巷，沿石板路找砖雕和木窗，天黑后再拍灯笼。"],
-  苏州: ["在苏博本馆看水院和片石假山，沿走廊寻找窗框里的园景，注意区分本馆和西馆。", "沿湖滨步道找东方之门的倒影，傍晚从水边拍城市天际线。", "先查西馆儿童探索体验馆的预约规则，在馆内选一个互动主题慢慢玩。", "沿平江路从小桥上看水巷，想听评弹先问清场次和茶位费。"],
-  无锡: ["先看无锡地方史展，找一找太湖和运河在老地图上的位置。", "沿蠡湖公园湖岸走一小段，在树荫下看水鸟和远山。", "入园先看当日饲养讲解时间，按动物分区选一段短路线。", "从清名桥看两岸民居和水上倒影，入夜后再拍运河灯影。"],
-  扬州: ["先看运河沿线的城市模型，再到船舶展厅比较不同年代的船。", "从南门沿长堤春柳慢行，在湖畔选一处长椅休息，不必走完整圈。", "找找元代蓝釉白龙纹梅瓶，和孩子数一数龙爪，观察釉色。", "从东关街挑一条支巷看老宅，顺路尝小份点心。"],
-  盐城: ["顺着展览找制盐工具，看看海水如何变成餐桌上的盐。", "沿串场河挑一座桥做折返点，看沿河街巷和水面倒影。", "用望远镜找鹿群，比较鹿角和蹄子的形状，在规定区域内安静观察。", "沿水街看桥与廊檐，傍晚亮灯后从桥头拍水面。"],
-  徐州: ["看汉代玉器和金缕玉衣，留意玉片之间的连接方式。", "沿小南湖找拱桥和亭子，坐在岸边看桥洞和水面的倒影。", "从俑坑上方看队列，再近看陶俑的头饰、服饰和姿势。", "沿回龙窝老街找砖雕、院门和老字号，挑一家小店歇脚。"],
-  常州: ["先看自然类展览，比较动物标本和生活环境。", "从红梅公园挑一段平缓步道，看文笔塔和水景。", "提前查互动展项开放时间，给孩子留出动手体验的时间。", "沿青果巷看临河民居，在桥头找粉墙黛瓦的取景角度。"],
-  南通: ["先了解张謇与博物苑的故事，再按兴趣选一个展馆。", "沿濠河找白色拱桥，从两岸比较桥和城市的倒影。", "进馆先看演示时刻表，给感兴趣的互动展项留出排队时间。", "在寺街找传统院门和砖墙，拍照时避开私人院落。"],
-  连云港: ["看地方历史展，找一找连云港沿海古代遗址出土的器物。", "选有护栏的滨海步道看海湾，先查风力和潮汐。", "在开放的沙滩观察贝壳和潮痕，留意警戒线和风浪公告。", "沿盐河巷看街市和夜景，选明码标价的店尝小吃。"],
-  淮安: ["先看淮安历史展，找运河与城市发展的线索。", "沿运河看桥和码头，傍晚从岸边看亮灯后的水面。", "按身高筛选游乐项目，再把想看的西游主题演出插进游玩顺序。", "沿石板路找旧商铺和老宅，在古镇入口记好返程上车点。"],
-  镇江: ["从西津渡附近的馆区开始，看看馆舍建筑和馆藏青铜器。", "沿金山湖看远处塔影，在近岸长椅停留，不必绕湖一圈。", "顺着制醋流程认识原料和发酵工具，闻一闻不同阶段的醋香。", "沿古街找昭关石塔和旧渡口遗迹，石阶湿滑时放慢脚步。"],
-  泰州: ["从地方历史展了解水城沿革，找一找盐运和日常生活的联系。", "在桃园临水处远看望海楼，沿岸找一段平坦的步道。", "先确认游船班次，沿开放栈道找水鸟和芦苇。", "沿老街找传统糕点和茶馆，早茶时段提前确认排队情况。"],
-  宿迁: ["从地方历史展找古城和运河的线索，挑一两件展品细看。", "选一段平缓湖岸看落日，提前确认回程接驳车。", "先看当季花讯和园区地图，挑一片花田或林间步道慢慢逛。", "从项羽故事入手看楚汉文化，先查当日演出和讲解场次。"],
-};
-
 function makeDay(stops, index) {
   const date = trip.startDate ? addDays(trip.startDate, index) : "";
   const cities = stops.map(stop => stop.city);
   const destinations = [];
-  for (const {city, choice} of stops) {
-    if (!choice) continue;
+  for (const {city, choice, timing} of stops) {
     const route = cityMap[city].plans[choice.planIndex];
     const spot = route ? route.activities.find(line => !line.includes("早茶")).split("｜")[1].split(/[与或（]/)[0] : choice.spot;
-    destinations.push({city, spot});
+    destinations.push({city, spot, query: choice.query, timing});
   }
   const activities = travelerActivities(stops, trip.type);
   const label = (date ? formatDate(date) + " · " : "") + "第" + (index + 1) + "天";
@@ -98,7 +92,6 @@ function buildDays() {
     // Show the city note once, preferably on the day visiting its neighborhood.
     const {guide, plans} = cityMap[city];
     const nearby = stops.find(({choice}) => {
-      if (!choice) return false;
       const route = plans[choice.planIndex];
       const places = route ? route.activities.join("") : choice.spot;
       return guide.near.some(place => places.includes(place));
@@ -107,14 +100,14 @@ function buildDays() {
     guideStop.guideLabel = nearby ? "顺路参考" : city + "备选";
     const available = tripPhotos[city].slice();
     for (const stop of stops) {
-      const route = cityMap[city].plans[stop.choice?.planIndex];
-      const subject = route ? route.activities.join("") : stop.choice?.spot || "";
+      const route = cityMap[city].plans[stop.choice.planIndex];
+      const subject = route ? route.activities.join("") : stop.choice.spot;
       const match = available.findIndex(photo => subject.includes(photo.title.slice(0, 2)) ||
         (subject.includes("麋鹿") && photo.title === "滨海湿地"));
       stop.photos = match < 0 ? [] : available.splice(match, 1);
     }
     for (const stop of stops) {
-      if (!stop.photos.length && stop.choice && available.length) stop.photos.push(available.shift());
+      if (!stop.photos.length && available.length) stop.photos.push(available.shift());
     }
     stops[0].photos.push(...available);
   }
@@ -153,17 +146,16 @@ function gallery({city, photos}) {
   return figure;
 }
 
-function suggestions(day, {city, visitIndex, choice, guideLabel}) {
+function suggestions(day, {city, visitIndex, choice, guideLabel, timing}) {
   const {food, plans, guide} = cityMap[city];
   const box = element("div", "suggestions");
   const name = day.cities.length > 1 ? city + " · " : "";
   const play = element("div", "tip");
-  if (choice) {
-    const tip = choice.tip || plans[choice.planIndex].tip;
-    play.append(element("strong", "play-title", name + "怎么玩 · " + choice.spot), element("p", "", tip));
-  } else {
-    play.append(element("strong", "", "自由安排"), element("p", "", "想继续游览，可以返回修改行程，增加一座顺路的城市。"));
-  }
+  const tip = choice.tip || plans[choice.planIndex].tip;
+  const advice = timing && /清早|清晨|傍晚|落日|日落|天黑|入夜|夜景|夜游|亮灯|下午|午后/.test(tip)
+    ? "按上面的时段游览，先核对开放时间和末班接驳。时间不够时只走第一段，避免为了赶路延长户外停留。"
+    : tip;
+  play.append(element("strong", "play-title", name + "怎么玩 · " + choice.spot), element("p", "", advice));
   const eat = element("div", "tip");
   eat.append(element("strong", "", name + "吃什么"));
   for (const index of [visitIndex, visitIndex + 1]) {
@@ -247,7 +239,7 @@ async function getWeather(city) {
         max: daily?.temperature_2m_max?.[n], min: daily?.temperature_2m_min?.[n],
         code: daily?.weather_code?.[n], precip: daily?.precipitation_probability_max?.[n]
       } : {current: true, max: current?.temperature_2m, min: current?.temperature_2m, code: current?.weather_code};
-      const valid = [entry.max, entry.min, entry.code].every(Number.isFinite);
+      const valid = [entry.max, entry.min, entry.code, entry.precip].some(Number.isFinite);
       weatherByCityDate.set(city + "|" + date, valid ? entry : {error: true});
     }
   } catch {
@@ -273,10 +265,11 @@ function showWeather() {
     }
     const weather = article.querySelector(".weather");
     weather.replaceChildren();
-    for (const city of day.cities) {
+    for (const stop of day.stops) {
+      const {city} = stop;
       const entry = weatherByCityDate.get(city + "|" + day.date);
       const label = day.cities.length > 1 ? city + " " : "";
-      weather.append(element("div", "", label + (entry.error ? "" : weatherText(entry) + " · ") + weatherAdvice(entry)));
+      weather.append(element("div", "", label + (entry.error ? "" : weatherText(entry) + " · ") + weatherAdvice(entry, stop)));
     }
   });
   updateWarning();
@@ -287,9 +280,6 @@ function updateWarning() {
   const messages = [];
   if (trip.selectedCities.length > days.length) {
     messages.push("跨城时间紧，建议增加天数或减少城市。跨城日的景点只选一处，其余作为备选。");
-  }
-  if (days.some(day => day.stops.some(stop => !stop.choice))) {
-    messages.push("部分日期没有合适的新景点，已留作自由活动。可增加其他目的地。");
   }
   warning.textContent = messages.join(" ");
   warning.hidden = !messages.length;

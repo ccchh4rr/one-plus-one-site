@@ -1,16 +1,16 @@
 // Each outing stays in one area. Keep an indoor alternative for poor weather.
 const cityOutings = {
   南京: { indoor: "南京博物院", stroll: "玄武湖环洲一带", explore: "红山森林动物园", street: "老门东" },
-  苏州: { indoor: "苏州博物馆本馆", stroll: "金鸡湖西岸", explore: "苏州博物馆西馆", street: "平江路" },
+  苏州: { indoor: "苏州博物馆本馆", stroll: "金鸡湖西岸", explore: "上方山国家森林公园", street: "平江路" },
   无锡: { indoor: "无锡博物院", stroll: "蠡湖公园", explore: "无锡动物园", street: "南长街" },
-  扬州: { indoor: "中国大运河博物馆", stroll: "瘦西湖南门一带", explore: "扬州博物馆", street: "东关街" },
+  扬州: { indoor: "中国大运河博物馆", stroll: "瘦西湖南门一带", explore: "茱萸湾风景区", street: "东关街" },
   盐城: { indoor: "中国海盐博物馆", stroll: "串场河畔", explore: "中华麋鹿园", street: "盐镇水街" },
-  徐州: { indoor: "徐州博物馆", stroll: "云龙湖小南湖", explore: "徐州汉兵马俑博物馆", street: "回龙窝" },
-  常州: { indoor: "常州博物馆", stroll: "红梅公园", explore: "常州科技馆", street: "青果巷" },
-  南通: { indoor: "南通博物苑展馆", stroll: "濠河畔", explore: "南通科技馆", street: "寺街" },
+  徐州: { indoor: "徐州博物馆", stroll: "云龙湖小南湖", explore: "潘安湖国家湿地公园", street: "回龙窝" },
+  常州: { indoor: "常州博物馆", stroll: "红梅公园", explore: "淹城春秋乐园", street: "青果巷" },
+  南通: { indoor: "南通博物苑展馆", stroll: "濠河畔", explore: "啬园", street: "寺街" },
   连云港: { indoor: "连云港市博物馆", stroll: "海州湾海滨步道", explore: "连岛海滨", street: "盐河巷" },
   淮安: { indoor: "淮安市博物馆", stroll: "里运河文化长廊", explore: "淮安西游乐园", street: "河下古镇" },
-  镇江: { indoor: "镇江博物馆", stroll: "金山湖畔", explore: "中国醋文化博物馆", street: "西津渡" },
+  镇江: { indoor: "镇江博物馆", stroll: "金山湖畔", explore: "宝华山国家森林公园", street: "西津渡" },
   泰州: { indoor: "泰州市博物馆", stroll: "凤城河桃园", explore: "溱湖国家湿地公园", street: "泰州老街" },
   宿迁: { indoor: "宿迁市博物馆", stroll: "骆马湖畔", explore: "三台山国家森林公园", street: "项王故里" },
 };
@@ -75,9 +75,60 @@ const travelerProfiles = {
 };
 
 function preferIndoors(weather) {
-  return weather && !weather.error && (
-    weather.code >= 51 || weather.precip >= 60 || weather.max >= 35 || weather.min <= 3
-  );
+  if (!weather || weather.error) return false;
+  const {precip, code} = weather;
+  return precip >= 50 || (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+}
+
+function outdoorTiming(weather) {
+  if (!weather || weather.error || preferIndoors(weather)) return "";
+  if (Number.isFinite(weather.max) && weather.max >= 35) return "hot";
+  if (Number.isFinite(weather.min) && weather.min <= 3) return "cold";
+  return "";
+}
+
+const weatherWindows = {
+  cold: {
+    advice: "低温，户外安排在 10:00–15:00，中午到室内休息",
+    first: "10:00–12:00", lunch: "12:00–14:00", last: "14:00–15:00",
+    rest: "室内用餐、取暖和午休", end: "15:00 前结束户外活动"
+  },
+  hot: {
+    advice: "高温，户外放在早晨和傍晚，午间在室内避暑",
+    first: "08:00–10:00", lunch: "10:00–16:30", last: "16:30–18:00",
+    rest: "在附近室内避暑，补水、用餐和午休", end: "确认仍在开放且气温回落后再出门"
+  }
+};
+
+// On mixed routes keep visits with closing times in the daytime. Limit
+// the second outdoor window to one stop, allowing for transfers.
+function timedActivities({city, choice, timing}, type) {
+  const hours = weatherWindows[timing];
+  const route = window.JIANGSU_CITY_MAP[city].plans[choice.planIndex];
+  const parts = route ? route.activities
+    .filter(line => !/^(提示|早晨|沿水巷步行|晚上|晚间|园内)｜/.test(line))
+    .map(line => line.split("｜")[1].replace(/夜景$/, "")) : [choice.spot];
+  const first = parts.shift();
+  const indoor = [];
+  const outdoor = [];
+  for (const part of parts) {
+    if (/休息|回城|返回|日落/.test(part)) continue;
+    for (const place of part.split("或")) {
+      if (exhibition.test(place)) indoor.push(place);
+      else outdoor.push(place);
+    }
+  }
+  const pace = travelerProfiles[type].morning || "按开放时间入场，优先走核心区域";
+  const breakPlan = indoor.length ? "，可按预约时段参观" + indoor.join("或") : "";
+  const later = outdoor.length > 1 ? "短游备选有" + outdoor.join("、") + "，按交通和体力选一处" :
+    outdoor.length ? "短游可选" + outdoor[0] : "在同一片区短游";
+  const lines = [
+    "上午｜" + hours.first + " " + first + "，" + pace + "。",
+    "午间｜" + hours.lunch + " " + hours.rest + breakPlan + "。",
+    (timing === "hot" ? "傍晚" : "午后") + "｜" + hours.last + " " + later + "，" + hours.end + "。"
+  ];
+  if (route) lines.push(...route.activities.filter(line => line.startsWith("提示｜")));
+  return lines;
 }
 
 function travelerActivities(stops, type) {
@@ -87,22 +138,25 @@ function travelerActivities(stops, type) {
   if (crossing) {
     lines.push("跨城日｜优先安排交通，下面的地点选一处游览，其余作为备选。");
   }
-  for (const {city, choice, needsShelter} of stops) {
-    if (!choice) {
-      lines.push("自由活动｜" + (needsShelter
-        ? "适合当前天气的室内场馆已排完，今天留在住处附近休息。"
-        : "本城的备选路线已排完，今天不安排固定景点。"));
-      continue;
-    }
-    const prefix = needsShelter ? "天气调整为室内 · " : "";
+  for (const stop of stops) {
+    const {city, choice, needsShelter, timing} = stop;
+    const prefix = needsShelter ? "降水预报，安排室内 · " : "";
+    const hours = weatherWindows[timing];
     if (crossing) {
-      lines.push(city + "备选｜" + prefix + choice.spot);
+      const timeNote = hours ? "，" + hours.first + " 或 " + hours.last + " 短游，午间" + hours.rest : "";
+      lines.push(city + "备选｜" + prefix + choice.spot + timeNote);
+    } else if (hours) {
+      lines.push(...timedActivities(stop, type));
     } else if (choice.planIndex !== undefined) {
       lines.push(...window.JIANGSU_CITY_MAP[city].plans[choice.planIndex].activities);
+    } else if (choice.kind === "show" || choice.kind === "story") {
+      lines.push("出发前｜" + prefix + choice.spot + "，先确认当天演出和余票，再安排出门时间。",
+        "看演出｜按票面时间提前到场，午间在附近室内用餐休息，散场后就近返程。");
     } else {
-      const morning = profile.morning || (choice.indoor ? "出发前核对开放时间和预约要求" : "先走主要游览路线");
+      const morning = choice.query ? "提前确认附近可预约的地点和时段" :
+        profile.morning || (choice.indoor ? "出发前核对开放时间和预约要求" : "先走主要游览路线");
       const afternoon = profile.afternoon || (choice.indoor
-        ? "在附近用餐休息，按开放时间继续参观或返回住处"
+        ? "在附近室内用餐休息，按开放时间继续体验或返回住处"
         : "就近用餐，按体力继续慢游，提前确认返程交通");
       lines.push("上午｜" + prefix + choice.spot + "，" + morning + "。", "午后｜" + afternoon + "。");
     }
