@@ -58,8 +58,10 @@
     const link = event.target.closest(".city-gallery a[data-credit]");
     if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    const links = [...link.closest(".city-gallery").querySelectorAll("a[data-credit]")];
-    open(links, link.closest("[data-city]").dataset.city, links.indexOf(link));
+    const city = link.closest("[data-city]").dataset.city;
+    const links = [...document.querySelectorAll(".city-gallery a[data-credit]")]
+      .filter(item => item.closest("[data-city]").dataset.city === city);
+    open(links, city, links.indexOf(link));
   });
   document.querySelectorAll(".city-gallery a").forEach(link => link.setAttribute("aria-haspopup", "dialog"));
   image.addEventListener("load", () => {

@@ -90,33 +90,41 @@ const outingTips = {
 function makeDay(stops, index) {
   const date = trip.startDate ? addDays(trip.startDate, index) : "";
   const cities = stops.map(stop => stop.city);
-  const weatherForCity = city => weatherByCityDate.get(city + "|" + date);
   const destinations = [];
-  let activities;
-  if (trip.type !== "any") {
-    activities = travelerActivities(stops, trip.type, weatherForCity, destinations);
-  } else {
-    activities = stops.length > 1 ? ["跨城日｜优先安排交通，下列地点选一处游览。"] : [];
-    for (const {city, visitIndex} of stops) {
-      const {plans, food} = cityMap[city];
-      const plan = plans[visitIndex % plans.length];
-      const indoor = preferIndoors(weatherForCity(city));
-      const spot = indoor ? cityOutings[city].indoor : plan.focus;
-      if (indoor) destinations.push({city, spot});
-      if (stops.length > 1) {
-        activities.push(city + "备选｜" + spot);
-      } else if (indoor) {
-        activities.push("上午｜天气调整为室内 · " + spot + "，提前核对预约和开馆时间。",
-          "午后｜在附近用餐休息，视天气和开放情况继续看展。");
-      } else {
-        activities.push(...plan.activities);
-      }
-      const dish = food[visitIndex % food.length];
-      activities.push("美食｜" + city + " · " + dish.name + "。" + dish.note);
-    }
+  for (const {city, choice} of stops) {
+    if (!choice) continue;
+    const route = cityMap[city].plans[choice.planIndex];
+    const spot = route ? route.activities.find(line => !line.includes("早茶")).split("｜")[1].split(/[与或（]/)[0] : choice.spot;
+    destinations.push({city, spot});
   }
+  const activities = travelerActivities(stops, trip.type);
   const label = (date ? formatDate(date) + " · " : "") + "第" + (index + 1) + "天";
   return {stops, label, date, cities, destinations, activities};
+}
+
+function buildDays() {
+  const schedule = planVisits(makeStops(trip), trip.type, trip.startDate, weatherByCityDate);
+  const byCity = new Map();
+  for (const stop of schedule.flat()) {
+    if (!byCity.has(stop.city)) byCity.set(stop.city, []);
+    byCity.get(stop.city).push(stop);
+  }
+  // Give matching photos priority, then fill remaining days without reusing pictures.
+  for (const [city, stops] of byCity) {
+    const available = tripPhotos[city].slice();
+    for (const stop of stops) {
+      const route = cityMap[city].plans[stop.choice?.planIndex];
+      const subject = route ? route.activities.join("") : stop.choice?.spot || "";
+      const match = available.findIndex(photo => subject.includes(photo.title.slice(0, 2)) ||
+        (subject.includes("麋鹿") && photo.title === "滨海湿地"));
+      stop.photos = match < 0 ? [] : available.splice(match, 1);
+    }
+    for (const stop of stops) {
+      if (!stop.photos.length && stop.choice && available.length) stop.photos.push(available.shift());
+    }
+    stops[0].photos.push(...available);
+  }
+  return schedule.map(makeDay);
 }
 
 function element(tag, className, text) {
@@ -126,18 +134,12 @@ function element(tag, className, text) {
   return item;
 }
 
-function gallery({city, visitIndex}, day) {
+function gallery({city, photos}) {
   const box = element("div", "city-gallery");
   box.dataset.city = city;
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", city + "实景图集");
-  const photos = tripPhotos[city].slice();
-  const subject = day.destinations.find(d => d.city === city)?.spot ||
-    cityMap[city].plans[visitIndex % cityMap[city].plans.length].activities.join("");
-  const matched = photos.findIndex(photo => subject.includes(photo.title.slice(0, 2)) ||
-    (subject.includes("麋鹿") && photo.title === "滨海湿地"));
-  const lead = matched < 0 ? visitIndex % photos.length : matched;
-  photos.unshift(...photos.splice(lead, 1));
+  if (photos.length === 1) box.classList.add("single-photo");
   photos.forEach((photo, index) => {
     const link = element("a");
     link.href = photo.full;
@@ -157,22 +159,21 @@ function gallery({city, visitIndex}, day) {
   return figure;
 }
 
-function suggestions(day, {city, visitIndex}) {
-  const {plans, food} = cityMap[city];
-  const i = visitIndex % plans.length;
-  const destination = day.destinations.find(stop => stop.city === city);
-  const spot = destination?.spot || plans[i].focus;
+function suggestions(day, {city, visitIndex, choice}) {
+  const {food} = cityMap[city];
   const dish = food[visitIndex % food.length];
   const other = food[(visitIndex + 1) % food.length];
   const box = element("div", "suggestions");
   const name = day.cities.length > 1 ? city + " · " : "";
   const play = element("div", "tip");
-  const subject = destination ? spot : plans[i].activities[0].split("｜")[1].split(/[与或（]/)[0];
-  const query = subject.includes("早茶") ? spot : subject;
-  const category = ["indoor", "stroll", "explore", "street"].findIndex(key => cityOutings[city][key] === spot);
-  const tip = destination ? outingTips[city][category] : playTips[city][i] || plans[i].activities.join("，");
-  play.append(element("strong", "", name + "怎么玩"), element("p", "", tip),
-    redSearch(city, query + " " + travelerProfiles[trip.type].label + " 游玩攻略", "小红书搜「" + query + "」"));
+  if (choice) {
+    const query = day.destinations.find(stop => stop.city === city).spot;
+    const tip = choice.tip || playTips[city][choice.planIndex];
+    play.append(element("strong", "", name + "怎么玩"), element("p", "", tip),
+      redSearch(city, query + " " + travelerProfiles[trip.type].label + " 游玩攻略", "小红书搜「" + query + "」"));
+  } else {
+    play.append(element("strong", "", "自由安排"), element("p", "", "想继续游览，可以返回修改行程，增加一座顺路的城市。"));
+  }
   const eat = element("div", "tip");
   eat.append(element("strong", "", name + "吃什么"), element("p", "", dish.name + "。" + dish.note),
     redSearch(city, dish.name + " 探店", "小红书搜「" + dish.name + "」"),
@@ -202,14 +203,20 @@ function showDay(day, index) {
   const meal = travelerProfiles[trip.type].meal;
   if (meal) schedule.append(element("p", "meal", "用餐提醒 · " + meal));
   if (day.cities.length === 1) {
-    images.append(gallery(day.stops[0], day));
-    body.append(images, schedule);
-    article.append(body, suggestions(day, day.stops[0]));
+    const stop = day.stops[0];
+    if (stop.photos.length) {
+      images.append(gallery(stop));
+      body.append(images, schedule);
+      article.append(body);
+    } else {
+      article.append(schedule);
+    }
+    article.append(suggestions(day, stop));
   } else {
     article.append(schedule);
     for (const stop of day.stops) {
       const option = element("div", "option");
-      option.append(gallery(stop, day), suggestions(day, stop));
+      option.append(gallery(stop), suggestions(day, stop));
       article.append(option);
     }
   }
@@ -256,10 +263,14 @@ async function getWeather(city) {
 }
 
 function showWeather() {
-  days = days.map((old, i) => {
-    const day = makeDay(old.stops, i);
+  const previous = days;
+  days = buildDays();
+  days.forEach((day, i) => {
+    const old = previous[i];
     let article = document.getElementById("day-" + i);
-    if (day.activities.join() !== old.activities.join()) {
+    const photosChanged = day.stops.some((stop, n) =>
+      stop.photos.map(photo => photo.full).join() !== old.stops[n].photos.map(photo => photo.full).join());
+    if (photosChanged || day.activities.join() !== old.activities.join()) {
       const updated = showDay(day, i);
       article.replaceWith(updated);
       article = updated;
@@ -271,8 +282,21 @@ function showWeather() {
       const label = day.cities.length > 1 ? city + " " : "";
       weather.append(element("div", "", label + (entry.error ? "" : weatherText(entry) + " · ") + weatherAdvice(entry)));
     }
-    return day;
   });
+  updateWarning();
+}
+
+function updateWarning() {
+  const warning = document.querySelector("#warning");
+  const messages = [];
+  if (trip.selectedCities.length > days.length) {
+    messages.push("跨城时间紧，建议增加天数或减少城市。跨城日的景点只选一处，其余作为备选。");
+  }
+  if (days.some(day => day.stops.some(stop => !stop.choice))) {
+    messages.push("部分日期没有合适的新景点，已留作自由活动。可增加其他目的地。");
+  }
+  warning.textContent = messages.join(" ");
+  warning.hidden = !messages.length;
 }
 
 async function copyTrip() {
@@ -293,7 +317,8 @@ function openTransport(event) {
   const profile = travelerProfiles[trip.type];
   try {
     sessionStorage.setItem("jiangsuTransportPlan", JSON.stringify({
-      ...trip, days, travelers: profile.label, transferTip: profile.transfer, tripHash: tripHash(trip)
+      ...trip, days: days.map(({label, cities, destinations, activities}) => ({label, cities, destinations, activities})),
+      travelers: profile.label, transferTip: profile.transfer, tripHash: tripHash(trip)
     }));
   } catch {
     event.preventDefault();
@@ -304,7 +329,7 @@ function openTransport(event) {
 function renderTrip() {
   const {selectedCities, origin, type, startDate, endDate} = trip;
   const profile = travelerProfiles[type];
-  days = makeStops(trip).map(makeDay);
+  days = buildDays();
   const route = selectedCities.join(" → ");
   document.title = route + " · " + days.length + "天江苏行程";
   document.querySelector("#kicker").textContent = "我的江苏行程　/　" + days.length + " 天";
@@ -319,16 +344,7 @@ function renderTrip() {
   document.querySelector("#edit").href = "index.html" + tripHash(trip);
   document.querySelector("#copy").addEventListener("click", copyTrip);
   document.querySelector("#transport").addEventListener("click", openTransport);
-  const warning = document.querySelector("#warning");
-  if (selectedCities.length > days.length) {
-    warning.hidden = false;
-    warning.textContent = "跨城时间紧，建议增加天数或减少城市。跨城日的景点只选一处，其余作为备选。";
-  }
-  if (days.some(day => day.stops.some(({city, visitIndex}) =>
-    visitIndex >= (type === "any" ? cityMap[city].plans.length : profile.order.length)))) {
-    warning.hidden = false;
-    warning.textContent += " 同城停留较久，部分地点会重复，可将重复日留作自由活动。";
-  }
+  updateWarning();
   const select = document.querySelector("#day-select");
   days.forEach((day, index) => {
     document.querySelector("#itinerary-days").append(showDay(day, index));
