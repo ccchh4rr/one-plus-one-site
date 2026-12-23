@@ -21,7 +21,7 @@ const travelerProfiles = {
   solo: {
     label: "一个人",
     hint: "留出独自探索的时间，推荐适合一人点餐的吃法。",
-    order: ["street", "indoor", "stroll", "explore"],
+    order: ["street", "stroll", "explore", "indoor"],
     morning: "自由逛，选一处喜欢的地方慢慢看",
     afternoon: "留一小时自由活动，按返程时间决定何时结束",
     meal: "优先选单人份，提前问清分量。",
@@ -30,7 +30,7 @@ const travelerProfiles = {
   couple: {
     label: "情侣出游",
     hint: "白天慢游，留出双人拍照和约会用餐的时间。",
-    order: ["stroll", "street", "indoor", "explore"],
+    order: ["stroll", "street", "explore", "indoor"],
     morning: "一起慢游，留时间拍合照",
     afternoon: "在附近找一家茶馆小坐，傍晚就近安排双人晚餐",
     meal: "两人可以分尝小份菜，晚餐提前订位。",
@@ -48,7 +48,7 @@ const travelerProfiles = {
   kids: {
     label: "亲子游",
     hint: "每天主玩一处，优先探索体验，午间留出用餐和午睡时间。",
-    order: ["explore", "indoor", "stroll", "street"],
+    order: ["explore", "stroll", "street", "indoor"],
     morning: "选孩子感兴趣的部分，先玩 1–2 小时",
     afternoon: "12:00–14:00 用餐和午休，睡醒后按体力在附近短玩",
     meal: "先确认过敏原，给孩子选清淡、好嚼的餐食。",
@@ -57,7 +57,7 @@ const travelerProfiles = {
   seniors: {
     label: "陪长辈",
     hint: "优先短距离慢游，避开集中爬坡，午后留出休息时间。",
-    order: ["stroll", "indoor", "street", "explore"],
+    order: ["stroll", "street", "explore", "indoor"],
     morning: "先确认平缓路线，每走约 30 分钟找地方坐一坐",
     afternoon: "午餐后回住处休息，体力允许再就近散步",
     meal: "选有座位的餐馆，可询问少盐或软烂做法。",
@@ -66,7 +66,7 @@ const travelerProfiles = {
   family: {
     label: "三代同游",
     hint: "全家每天共游一处，午休后可分组活动，方便照顾孩子和长辈。",
-    order: ["indoor", "stroll", "explore", "street"],
+    order: ["stroll", "explore", "street", "indoor"],
     morning: "全家选一段短线，提前找好休息区和洗手间",
     afternoon: "12:00–14:00 全家用餐午休，之后可分组活动或回住处",
     meal: "提前订桌，兼顾孩子的过敏原和长辈的口味。",
@@ -74,17 +74,22 @@ const travelerProfiles = {
   },
 };
 
-function preferIndoors(weather) {
-  if (!weather || weather.error) return false;
+function weatherMode(weather) {
+  if (!weather || weather.error) return "normal";
   const {precip, code} = weather;
-  return precip >= 50 || (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+  if (precip >= 50 || (code >= 51 && code <= 67) || (code >= 80 && code <= 99)) return "rain";
+  if (Number.isFinite(weather.max) && weather.max >= 35) return "hot";
+  if (Number.isFinite(weather.min) && weather.min <= 3) return "cold";
+  return "normal";
+}
+
+function preferIndoors(weather) {
+  return weatherMode(weather) === "rain";
 }
 
 function outdoorTiming(weather) {
-  if (!weather || weather.error || preferIndoors(weather)) return "";
-  if (Number.isFinite(weather.max) && weather.max >= 35) return "hot";
-  if (Number.isFinite(weather.min) && weather.min <= 3) return "cold";
-  return "";
+  const mode = weatherMode(weather);
+  return mode === "cold" || mode === "hot" ? mode : "";
 }
 
 const weatherWindows = {

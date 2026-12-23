@@ -116,7 +116,16 @@ const outingTips = {
   宿迁: ["从地方历史展找古城和运河的线索，挑一两件展品细看。", "选一段平缓湖岸看落日，提前确认回程接驳车。", "先看当季花讯和园区地图，挑一片花田或林间步道慢慢逛。", "从项羽故事入手看楚汉文化，先查当日演出和讲解场次。"],
 };
 
-function placeTip(spot, indoor) {
+function placeTip(spot, indoor, kind = "") {
+  const traits = venueTraits(spot, kind);
+  if (traits.hotspring) return "选择室内泡池，先确认开放时段、预约和身体状况限制，短时分段体验并及时补水。";
+  if (traits.show) return "先确认当天演出场次、入场年龄和余票，按开演时间倒推交通；无合适场次时改选附近室内活动。";
+  if (traits.aquarium) return "查看当天开放展区和讲解时间，沿馆内路线参观，记得安排休息。";
+  if (traits.indoor_play) return "先确认适用年龄、身高、预约和陪同规则，按体力选择室内项目并安排休息。";
+  if (traits.mall) return "选室内连通区域，先核对营业时间和公共交通接驳，再安排用餐或休息。";
+  if (traits.tea) return "先确认营业时段和茶位费，选有座位的茶楼或书场，留出用餐休息时间。";
+  if (traits.bookstore) return "查看营业时间和阅读区安排，挑选本地风物读物并留意入场要求。";
+  if (kind === "craft" || kind === "activity") return "提前确认室内体验地点、预约时段、适合年龄和材料费用。";
   if (/文化馆|规划馆|展览馆/.test(spot)) return "先查当天的公共活动和开放展区，确认个人能否入场，再选一场讲解。";
   if (indoor) {
     if (/图书馆/.test(spot)) return "提前确认入馆方式，找找地方文献区，选一本本地作家的作品读一读。";
@@ -234,7 +243,7 @@ const rainyActivities = [
 function indoorOptions(city, type) {
   const family = type === "kids" || type === "family";
   const local = indoorIdeas[city].filter(([kind]) => family || kind !== "play").map(([kind, spot, query]) => ({
-    spot, kind, keys: [spot], indoor: true, tip: experienceTips[kind],
+    spot, kind, traits: venueTraits(spot, kind), museum: venueTraits(spot, kind).museumLike, keys: [spot], indoor: true, tip: placeTip(spot, true, kind),
     query: query || (["craft", "story", "tea", "play"].includes(kind) || spot === "书店咖啡" ? spot : "")
   }));
   const favored = family ? ["aquarium", "snow", "craft", "play"] :
@@ -242,7 +251,8 @@ function indoorOptions(city, type) {
   local.sort((a,b) => Number(favored.includes(b.kind)) - Number(favored.includes(a.kind)));
   const extra = rainyActivities.map(([spot, tip]) => ({
     spot, keys: [spot], indoor: true, kind: tip === "sport" ? "sport" : "activity",
-    query: spot, tip: experienceTips[tip] || tip
+    traits: venueTraits(spot, tip === "sport" ? "sport" : "activity"), museum: venueTraits(spot, tip === "sport" ? "sport" : "activity").museumLike,
+    query: spot, tip: placeTip(spot, true, tip === "sport" ? "sport" : "activity")
   }));
   if (!local.some(item => item.kind === "book")) {
     extra.unshift({spot: "书店咖啡", keys: ["书店咖啡"], indoor: true, kind: "book", query: "书店咖啡", tip: experienceTips.book});
@@ -258,29 +268,47 @@ function indoorOptions(city, type) {
 const exhibition = /博物[馆院苑]|科技馆|美术馆|纪念馆|艺术馆|图书馆|文化馆|规划馆|展览馆|故居|梦溪园/;
 const reserveOnly = /图书馆|文化馆|规划馆|城市展览馆/;
 
+function venueTraits(venue = "", kind = "") {
+  const text = String(venue);
+  const museumLike = kind === "museum" || exhibition.test(text);
+  const traits = {
+    museumLike,
+    hotspring: kind === "spring" || /温泉/.test(text),
+    show: kind === "show" || kind === "story" || /剧场|剧院|评弹|淮剧|淮海戏|扬剧|琴书|演出/.test(text),
+    aquarium: kind === "aquarium" || /海洋馆|海世界|冰雪海洋/.test(text),
+    indoor_play: kind === "play" || /室内乐园|保龄球|羽毛球|乒乓|游泳|瑜伽|射箭|桌游/.test(text),
+    mall: kind === "mall" || /商场|广场|商业街/.test(text),
+    tea: kind === "tea" || /茶楼|书场|早茶/.test(text),
+    bookstore: kind === "book" || /书店|咖啡/.test(text),
+    covered: kind === "craft" || kind === "activity" || /手作|体验|温泉|剧场|书店|商场|茶楼/.test(text),
+    closedWeekdays: museumLike ? [1] : []
+  };
+  return traits;
+}
+
 function cityChoices(city, type) {
   const places = cityOutings[city];
-  const categories = ["indoor", "stroll", "explore", "street"];
+  const categories = ["stroll", "explore", "street", "indoor"];
   const main = [];
   if (type === "any") {
     cityMap[city].plans.forEach((plan, planIndex) => {
       const keys = routeStops[city][planIndex].map(key => places[key] || key);
       const museum = exhibition.test([plan.focus, ...plan.activities, ...keys].join(" "));
-      main.push({spot: plan.focus, keys: [plan.focus, ...keys], planIndex, indoor: false, museum});
+    main.push({spot: plan.focus, keys: [plan.focus, ...keys], planIndex, indoor: false, museum, traits: venueTraits(plan.focus + " " + plan.activities.join(" "))});
     });
   }
   for (const category of travelerProfiles[type].order || categories) {
     const spot = places[category];
     const indoor = category === "indoor";
-    main.push({spot, keys: [spot], indoor, museum: indoor, tip: outingTips[city][categories.indexOf(category)]});
+    main.push({spot, keys: [spot], indoor, museum: venueTraits(spot, indoor ? "museum" : "").museumLike, traits: venueTraits(spot, indoor ? "museum" : ""), tip: outingTips[city][categories.indexOf(category)]});
   }
 
   const {local, extra} = indoorOptions(city, type);
   const walks = morePlaces[city].outdoor.map(spot => ({
-    spot, keys: [spot], indoor: false, museum: exhibition.test(spot), tip: placeTip(spot, false), extended: true
+    spot, keys: [spot], indoor: false, museum: venueTraits(spot).museumLike, traits: venueTraits(spot), tip: placeTip(spot, false), extended: true
   }));
   const exhibits = morePlaces[city].indoor.map(spot => ({
-    spot, keys: [spot], indoor: true, museum: true, tip: placeTip(spot, true)
+    spot, keys: [spot], indoor: true, museum: venueTraits(spot, "museum").museumLike, traits: venueTraits(spot, "museum"), tip: placeTip(spot, true)
   }));
   const reserve = exhibits.filter(item => reserveOnly.test(item.spot));
   const museums = exhibits.filter(item => !reserveOnly.test(item.spot));
@@ -295,10 +323,7 @@ function cityChoices(city, type) {
   // Alternate hands-on activities and exhibitions, with the library last.
   const wet = [];
   const venues = [...main.filter(item => item.indoor), ...museums];
-  [...local, ...extra].forEach((item, i) => {
-    wet.push(item);
-    if (i % 2 === 1 && venues.length) wet.push(venues.shift());
-  });
+  wet.push(...local, ...extra);
   wet.push(...venues, ...reserve);
   return {dry, wet};
 }
@@ -316,7 +341,6 @@ function planVisits(stopsByDay, type, startDate, forecast) {
   const byCity = new Map();
   const quota = Math.floor(schedule.length / 3);
   const museumDays = new Set();
-  const family = type === "family" || type === "kids";
   const base = startDate || localDateString();
 
   stopsByDay.forEach((stops, index) => {
@@ -330,10 +354,12 @@ function planVisits(stopsByDay, type, startDate, forecast) {
       const weather = forecast.get(city + "|" + (startDate ? date : ""));
       const needsShelter = preferIndoors(weather);
       const pool = needsShelter ? state.options.wet : state.options.dry;
-      const allowMuseum = !monday && !(family && visitIndex === 0) &&
+      const allowMuseum = !monday && visitIndex !== 0 &&
         index > state.lastMuseum + 1 && (museumDays.has(index) || museumDays.size < quota);
       const eligible = item => {
-        if (item.museum && !allowMuseum) return false;
+      const closed = item.traits?.closedWeekdays || (item.museum ? [1] : []);
+      if (item.museum && !allowMuseum) return false;
+      if (closed.includes(new Date(date + "T00:00:00Z").getUTCDay())) return false;
         if (monday && (item.keys.includes("中山陵") || item.keys.includes("南京总统府"))) return false;
         return item.keys.every(key => !state.used.has(key));
       };

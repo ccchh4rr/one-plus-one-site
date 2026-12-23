@@ -13,11 +13,16 @@ function weatherAdvice(entry, stop) {
   if (!entry) return "天气待查询，出发前复核";
   if (entry.outOfRange) return "超出预报范围，临近出发再查";
   if (entry.error) return "天气接口暂时不可用，出发前复核";
-  if (preferIndoors(entry)) {
-    if (entry.code >= 95 && entry.code <= 99) return "有雷雨风险，已安排室内活动，避开空旷地带";
-    return "有降水风险，已安排室内活动，接驳时备好雨具";
+  const mode = weatherMode(entry);
+  if (mode === "rain") {
+    const traits = stop?.choice?.traits || {};
+    const kind = traits.show ? "演出" : traits.hotspring ? "温泉" : traits.aquarium ? "海洋馆" :
+      traits.indoor_play ? "室内体验" : traits.mall ? "商业街区" : traits.tea ? "茶楼" :
+      traits.bookstore ? "书店" : traits.museumLike ? "馆类" : "室内活动";
+    if (entry.code >= 95 && entry.code <= 99) return "有雷雨风险，已安排" + kind + "，避开空旷地带";
+    return "有降水风险，已安排" + kind + "，接驳时备好雨具";
   }
-  const timing = outdoorTiming(entry);
+  const timing = mode === "cold" || mode === "hot" ? mode : "";
   const snow = entry.code >= 71 && entry.code <= 77;
   if (timing && !stop?.choice?.indoor) {
     return weatherWindows[timing].advice + (snow ? "，留意积雪和路面结冰" : "");

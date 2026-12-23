@@ -14,7 +14,7 @@ for (const name of ["cities-data", "travelers", "trip", "visits", "itinerary"]) 
   const file = path.join(__dirname, "..", name + ".js");
   vm.runInContext(readFileSync(file, "utf8"), context, {filename: file});
 }
-const app = vm.runInContext('({cityOutings, travelerProfiles, cityChoices, planVisits, cityMap, addDays, makeStops, preferIndoors, weatherAdvice, travelerActivities})', context);
+const app = vm.runInContext('({cityOutings, travelerProfiles, cityChoices, planVisits, cityMap, addDays, makeStops, preferIndoors, weatherMode, venueTraits, weatherAdvice, travelerActivities})', context);
 const cities = Object.keys(app.cityMap);
 const types = Object.keys(app.travelerProfiles);
 const monday = "2032-03-01";
@@ -60,7 +60,7 @@ function check(schedule, type, startDate) {
       if (choice.museum) {
         assert.notEqual(new Date(date).getUTCDay(), 1, city + date);
         assert.notEqual(lastMuseum.get(city), day - 1);
-        if (["kids", "family"].includes(type)) assert.notEqual(visitIndex, 0);
+        assert.notEqual(visitIndex, 0);
         lastMuseum.set(city, day);
         galleryDay = true;
       }
@@ -95,6 +95,85 @@ test("only precipitation changes outdoor destinations", () => {
         assert.match(app.weatherAdvice(entry, stop), entry === cold ? /10:00–15:00/ : /早晨和傍晚/);
       }
     }
+  }
+});
+
+test("T1 rain threshold is exact and temperature has a separate mode", () => {
+  for (let code = 0; code <= 101; code++) {
+    const expected = (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+    assert.equal(app.weatherMode({code, precip: 49}), expected ? "rain" : "normal");
+  }
+  assert.equal(app.weatherMode({code: 0, precip: 50}), "rain");
+  assert.equal(app.weatherMode({code: 0, min: 3, max: 20}), "cold");
+  assert.equal(app.weatherMode({code: 0, min: 4, max: 34}), "normal");
+  assert.equal(app.weatherMode({code: 0, min: 4, max: 35}), "hot");
+  assert.equal(app.weatherMode({error: true, code: 65, precip: 99}), "normal");
+});
+
+test("T2 high and low temperature preserve the selected destinations", () => {
+  for (const type of types) {
+    const normal = build(["南京", "苏州"], 10, type, "2032-03-02", [mild]);
+    for (const weather of [cold, hot]) {
+      const changed = build(["南京", "苏州"], 10, type, "2032-03-02", [weather]);
+      assert.deepEqual(changed.flat().map(stop => stop.choice.spot), normal.flat().map(stop => stop.choice.spot));
+    }
+  }
+});
+
+test("T3 every traveler order places indoor last, including the default", () => {
+  for (const type of types) {
+    const order = app.travelerProfiles[type].order || ["stroll", "explore", "street", "indoor"];
+    assert.equal(order.at(-1), "indoor", type);
+  }
+});
+
+test("T4 exploration choices are outdoors and all six moved venues remain indoor", () => {
+  for (const city of cities) assert.ok(!app.venueTraits(app.cityOutings[city].explore).museumLike);
+  for (const item of ["苏州博物馆西馆", "扬州博物馆", "徐州汉兵马俑博物馆", "常州科技馆", "南通科技馆", "中国醋文化博物馆"]) {
+    assert.equal(app.venueTraits(item).museumLike, true, item);
+  }
+});
+
+test("T5 total museum days stay within floor(total days / 3)", () => {
+  for (const n of [1, 2, 3, 4, 7, 14, 31]) {
+    const schedule = build(["南京", "无锡"], n, "any", "2032-03-02", [mild]);
+    const count = schedule.filter(stops => stops.some(stop => stop.choice.museum)).length;
+    assert.ok(count <= Math.floor(n / 3), n + " days");
+  }
+});
+
+test("T6 each city's first day is nonmuseum for every traveler profile", () => {
+  for (const city of cities) for (const type of types) {
+    const schedule = build([city], 8, type, "2032-03-02", [mild]);
+    assert.equal(schedule[0][0].choice.museum, false, city + " " + type);
+  }
+});
+
+test("T7 museums and similar venues are filtered on Mondays", () => {
+  const mondayDate = "2032-03-01";
+  for (const city of cities) {
+    const schedule = build([city], 14, "any", mondayDate, [mild]);
+    assert.equal(schedule[0][0].choice.museum, false, city);
+  }
+});
+
+test("T8 rainy pools prefer nonmuseum indoor choices", () => {
+  for (const city of cities) for (const type of types) {
+    const {wet} = app.cityChoices(city, type);
+    assert.ok(wet.length);
+    const first = wet[0];
+    assert.equal(first.indoor, true, city);
+    assert.equal(first.museum, false, city + " " + first.spot);
+    assert.equal(app.venueTraits(first.spot, first.kind).museumLike, false);
+  }
+});
+
+test("T9 long rainy and dry stays keep a unique nonempty choice every day", () => {
+  for (const city of cities) for (const weather of [mild, rain]) {
+    const schedule = build([city], 31, "any", "2032-03-02", [weather]);
+    assert.equal(schedule.length, 31);
+    assert.ok(schedule.every(stops => stops.length === 1 && stops[0].choice.spot));
+    assert.equal(new Set(schedule.map(stops => stops[0].choice.spot)).size, 31, city);
   }
 });
 
