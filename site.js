@@ -250,7 +250,7 @@ function renderCities() {
   const active = activeFilter();
   const all = active.dataset.filter === "all";
   const cards = matches.get(active);
-  const compact = all && smallScreen.matches && cards.length > previewSize;
+  const compact = smallScreen.matches && cards.length > previewSize;
   const visible = compact && !expanded ? cards.slice(0, previewSize) : cards;
   for (const button of filterButtons) button.setAttribute("aria-pressed", String(button === active));
   for (const card of destinationCards) card.hidden = !visible.includes(card);
@@ -284,8 +284,9 @@ expandCities.addEventListener("click", () => {
   expanded = !expanded;
   renderCities();
   if (expanded) {
-    destinationCards[previewSize].querySelector("a").focus({ preventScroll: true });
-    destinationCards[previewSize].scrollIntoView({block: "nearest"});
+    const shown = destinationCards.filter(card => !card.hidden);
+    shown[previewSize].querySelector("a").focus({ preventScroll: true });
+    shown[previewSize].scrollIntoView({block: "nearest"});
   } else {
     expandCities.scrollIntoView({block: "center"});
   }

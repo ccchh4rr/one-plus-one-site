@@ -121,7 +121,8 @@ function placeTip(spot, indoor, kind = "") {
   if (traits.hotspring) return "选择室内泡池，先确认开放时段、预约和身体状况限制，短时分段体验并及时补水。";
   if (traits.show) return "先确认当天演出场次、入场年龄和余票，按开演时间倒推交通；无合适场次时改选附近室内活动。";
   if (traits.aquarium) return "查看当天开放展区和讲解时间，沿馆内路线参观，记得安排休息。";
-  if (traits.indoor_play) return "先确认适用年龄、身高、预约和陪同规则，按体力选择室内项目并安排休息。";
+  if (traits.indoor_play) return experienceTips.play;
+  if (traits.sport) return experienceTips.sport;
   if (traits.mall) return "选室内连通区域，先核对营业时间和公共交通接驳，再安排用餐或休息。";
   if (traits.tea) return "先确认营业时段和茶位费，选有座位的茶楼或书场，留出用餐休息时间。";
   if (traits.bookstore) return "查看营业时间和阅读区安排，挑选本地风物读物并留意入场要求。";
@@ -252,7 +253,7 @@ function indoorOptions(city, type) {
   const extra = rainyActivities.map(([spot, tip]) => ({
     spot, keys: [spot], indoor: true, kind: tip === "sport" ? "sport" : "activity",
     traits: venueTraits(spot, tip === "sport" ? "sport" : "activity"), museum: venueTraits(spot, tip === "sport" ? "sport" : "activity").museumLike,
-    query: spot, tip: placeTip(spot, true, tip === "sport" ? "sport" : "activity")
+    query: spot, tip: tip === "sport" ? experienceTips.sport : tip
   }));
   if (!local.some(item => item.kind === "book")) {
     extra.unshift({spot: "书店咖啡", keys: ["书店咖啡"], indoor: true, kind: "book", query: "书店咖啡", tip: experienceTips.book});
@@ -265,7 +266,7 @@ function indoorOptions(city, type) {
 
 // Mixed sightseeing routes count as one museum day even if a museum is only
 // one of the stops. Aquariums and live shows are experiences, not exhibitions.
-const exhibition = /博物[馆院苑]|科技馆|美术馆|纪念馆|艺术馆|图书馆|文化馆|规划馆|展览馆|故居|梦溪园/;
+const exhibition = /博物[馆院苑]|科技馆|美术馆|纪念馆|艺术馆|图书馆|文化馆|规划馆|展览馆/;
 const reserveOnly = /图书馆|文化馆|规划馆|城市展览馆/;
 
 function venueTraits(venue = "", kind = "") {
@@ -276,7 +277,8 @@ function venueTraits(venue = "", kind = "") {
     hotspring: kind === "spring" || /温泉/.test(text),
     show: kind === "show" || kind === "story" || /剧场|剧院|评弹|淮剧|淮海戏|扬剧|琴书|演出/.test(text),
     aquarium: kind === "aquarium" || /海洋馆|海世界|冰雪海洋/.test(text),
-    indoor_play: kind === "play" || /室内乐园|保龄球|羽毛球|乒乓|游泳|瑜伽|射箭|桌游/.test(text),
+    indoor_play: kind === "play" || /室内乐园/.test(text),
+    sport: kind === "sport" || /保龄球|羽毛球|乒乓|游泳|瑜伽|射箭|室内运动/.test(text),
     mall: kind === "mall" || /商场|广场|商业街/.test(text),
     tea: kind === "tea" || /茶楼|书场|早茶/.test(text),
     bookstore: kind === "book" || /书店|咖啡/.test(text),
@@ -320,7 +322,7 @@ function cityChoices(city, type) {
     if (i % 2 === 1 && museums[(i - 1) / 2]) dry.push(museums[(i - 1) / 2]);
   }
   dry.push(...museums.slice(Math.floor(walks.length / 2)));
-  // Alternate hands-on activities and exhibitions, with the library last.
+  // Keep hands-on indoor activities before the limited museum fallback.
   const wet = [];
   const venues = [...main.filter(item => item.indoor), ...museums];
   wet.push(...local, ...extra);
@@ -336,7 +338,7 @@ function seasonalTip(date) {
   return "冬日挑向阳背风的路段，遇到结冰路面及时折返。";
 }
 
-function planVisits(stopsByDay, type, startDate, forecast) {
+function planVisits(stopsByDay, type, startDate, forecast, overrides = new Map()) {
   const schedule = stopsByDay.map(() => []);
   const byCity = new Map();
   const quota = Math.floor(schedule.length / 3);
@@ -351,7 +353,7 @@ function planVisits(stopsByDay, type, startDate, forecast) {
         byCity.set(city, {options: cityChoices(city, type), used: new Set(), lastMuseum: -Infinity});
       }
       const state = byCity.get(city);
-      const weather = forecast.get(city + "|" + (startDate ? date : ""));
+      const weather = startDate ? forecast.get(city + "|" + date) : undefined;
       const needsShelter = preferIndoors(weather);
       const pool = needsShelter ? state.options.wet : state.options.dry;
       const allowMuseum = !monday && visitIndex !== 0 &&
@@ -359,13 +361,18 @@ function planVisits(stopsByDay, type, startDate, forecast) {
       const eligible = item => {
       const closed = item.traits?.closedWeekdays || (item.museum ? [1] : []);
       if (item.museum && !allowMuseum) return false;
-      if (closed.includes(new Date(date + "T00:00:00Z").getUTCDay())) return false;
-        if (monday && (item.keys.includes("中山陵") || item.keys.includes("南京总统府"))) return false;
+        if (startDate && closed.includes(new Date(date + "T00:00:00Z").getUTCDay())) return false;
+        if (startDate && monday && (item.keys.includes("中山陵") || item.keys.includes("南京总统府"))) return false;
         return item.keys.every(key => !state.used.has(key));
       };
       // Wet choices also cover the full 31-day limit if every walk has been used.
-      const pick = pool.find(eligible) || state.options.wet.find(item => !item.museum && eligible(item));
-      const choice = {...pick};
+      const preferred = overrides.get(index + "|" + city);
+      const pick = pool.find(item => item.spot === preferred && eligible(item)) ||
+        pool.find(eligible) || state.options.wet.find(item => !item.museum && eligible(item));
+      const choice = pick ? {...pick} : {
+        spot: "自由休整与街区慢游", keys: ["自由休整与街区慢游"], indoor: false,
+        museum: false, traits: venueTraits("街区慢游"), tip: "今天按体力休息，选住处附近开放的街区短走，或在室内用餐休息。"
+      };
       choice.keys.forEach(key => state.used.add(key));
       if (choice.museum) {
         museumDays.add(index);

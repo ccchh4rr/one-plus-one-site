@@ -54,7 +54,7 @@ function check(schedule, type, startDate) {
         assert.equal(timing, "");
       }
       const route = app.cityMap[city].plans[choice.planIndex];
-      if (/博物[馆院苑]|科技馆|纪念馆|美术馆|艺术馆|图书馆|文化馆|规划馆|展览馆|故居|梦溪园/.test([choice.spot, ...(route?.activities || [])].join())) {
+      if (/博物[馆院苑]|科技馆|纪念馆|美术馆|艺术馆|图书馆|文化馆|规划馆|展览馆/.test([choice.spot, ...(route?.activities || [])].join())) {
         assert.ok(choice.museum, choice.spot);
       }
       if (choice.museum) {
@@ -72,11 +72,12 @@ function check(schedule, type, startDate) {
 
 test("only precipitation changes outdoor destinations", () => {
   for (let code = 0; code <= 101; code++) {
-    const expected = (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
+    const expected = (code >= 61 && code <= 67) || (code >= 80 && code <= 99) ||
+      (code >= 71 && code <= 77) || code === 85 || code === 86;
     assert.equal(app.preferIndoors({code, precip: 49}), expected, String(code));
     assert.equal(app.preferIndoors({code, precip: 50}), true);
   }
-  for (const entry of [undefined, {error: true, code: 63}, {code: 71}, cold, hot]) {
+  for (const entry of [undefined, {error: true, code: 63}, {code: 59}, cold, hot]) {
     assert.equal(app.preferIndoors(entry), false);
   }
   for (const entry of [cold, hot]) {
@@ -100,13 +101,19 @@ test("only precipitation changes outdoor destinations", () => {
 
 test("T1 rain threshold is exact and temperature has a separate mode", () => {
   for (let code = 0; code <= 101; code++) {
-    const expected = (code >= 51 && code <= 67) || (code >= 80 && code <= 99);
-    assert.equal(app.weatherMode({code, precip: 49}), expected ? "rain" : "normal");
+    const expected = (code >= 61 && code <= 67) || (code >= 80 && code <= 99) ||
+      (code >= 71 && code <= 77) || code === 85 || code === 86;
+    assert.equal(app.weatherMode({code, precip: 49}), expected ? "rain" : code >= 51 && code <= 57 ? "drizzle" : "normal");
   }
   assert.equal(app.weatherMode({code: 0, precip: 50}), "rain");
   assert.equal(app.weatherMode({code: 0, min: 3, max: 20}), "cold");
   assert.equal(app.weatherMode({code: 0, min: 4, max: 34}), "normal");
   assert.equal(app.weatherMode({code: 0, min: 4, max: 35}), "hot");
+  assert.equal(app.weatherMode({code: 51, precip: 13}), "drizzle");
+  assert.equal(app.weatherMode({code: 57, precip: 49}), "drizzle");
+  for (const code of [61, 67, 71, 77, 85, 86, 95, 99]) {
+    assert.equal(app.weatherMode({code, precip: 13}), "rain", String(code));
+  }
   assert.equal(app.weatherMode({error: true, code: 65, precip: 99}), "normal");
 });
 
@@ -132,6 +139,45 @@ test("T4 exploration choices are outdoors and all six moved venues remain indoor
   for (const item of ["苏州博物馆西馆", "扬州博物馆", "徐州汉兵马俑博物馆", "常州科技馆", "南通科技馆", "中国醋文化博物馆"]) {
     assert.equal(app.venueTraits(item).museumLike, true, item);
   }
+});
+
+test("T10 former residences and gardens are not museum-like", () => {
+  for (const spot of ["吴承恩故居", "郑板桥故居", "梦溪园"]) {
+    assert.equal(app.venueTraits(spot).museumLike, false, spot);
+  }
+});
+
+test("T11 rain ideas retain specific tips and sports use sports guidance", () => {
+  const {wet} = app.cityChoices("南京", "any");
+  assert.match(wet.find(item => item.spot === "地方点心制作课").tip, /揉面|包馅/);
+  assert.match(wet.find(item => item.spot === "室内羽毛球").tip, /器材租借和鞋服/);
+  assert.doesNotMatch(wet.find(item => item.spot === "室内羽毛球").tip, /身高/);
+});
+
+test("T12 drizzle preserves outdoor and snow uses shelter", () => {
+  const drizzle = {code: 51, precip: 13, min: 4, max: 12};
+  const snow = {code: 71, precip: 30, min: -1, max: 3};
+  const dryChoice = build(["南京"], 4, "any", "2032-03-02", [mild])[0][0].choice;
+  const wetChoice = build(["南京"], 4, "any", "2032-03-02", [snow])[0][0].choice;
+  assert.equal(app.weatherMode(drizzle), "drizzle");
+  assert.equal(app.preferIndoors(drizzle), false);
+  assert.equal(wetChoice.indoor, true);
+  assert.match(app.weatherAdvice(drizzle, {choice: dryChoice}), /带伞/);
+  assert.match(app.weatherAdvice(snow, {choice: wetChoice}), /降雪/);
+});
+
+test("undated itineraries ignore today's weather and do not apply weekday closures", () => {
+  const forecast = new Map([["南京|", {code: 65, precip: 90, max: 38}]]);
+  const result = app.planVisits([[{city: "南京", visitIndex: 1}]], "any", "", forecast);
+  assert.equal(result[0][0].needsShelter, false);
+  assert.equal(result[0][0].timing, "");
+});
+
+test("an exhausted candidate pool returns a usable rest day instead of throwing", () => {
+  const stops = Array.from({length: 80}, (_, visitIndex) => [{city: "南京", visitIndex}]);
+  const result = app.planVisits(stops, "any", "", new Map());
+  assert.ok(result.every(day => day[0].choice.spot));
+  assert.ok(result.some(day => day[0].choice.spot === "自由休整与街区慢游"));
 });
 
 test("T5 total museum days stay within floor(total days / 3)", () => {
@@ -178,8 +224,8 @@ test("T9 long rainy and dry stays keep a unique nonempty choice every day", () =
 });
 
 test("temperature changes keep mixed routes consistent with daylight and museum opening hours", () => {
-  for (const entry of [cold, hot, {...cold, code: 71}]) {
-    const schedule = build(["无锡"], 7, "any", monday, [entry]);
+  for (const entry of [cold, hot]) {
+    const schedule = build(["无锡"], 14, "any", monday, [entry]);
     const mixed = schedule.find(([stop]) => stop.choice.spot === "城市运河生活");
     assert.ok(mixed);
     const lines = app.travelerActivities(mixed, "any");

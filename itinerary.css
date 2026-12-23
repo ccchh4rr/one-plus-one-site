@@ -21,6 +21,9 @@ h1 { margin: .45rem 0; font: 500 clamp(2rem, 4vw, 3.1rem)/1.32 var(--serif); col
 #jump { white-space: nowrap; }
 #day-select { max-width: 13rem; margin-left: .35rem; border: 1px solid #bec9be; background: #fffefa; color: var(--ink); }
 #warning { color: #864b27; }
+.pace-summary { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--green-dark); background: #edf2eb; }
+.swap-day { margin-left: auto; min-height: 40px; padding: .45rem .8rem; border: 1px solid #bec9be; border-radius: 2rem; background: #fffefa; color: var(--green-dark); cursor: pointer; }
+.swap-day:hover { background: #edf2eb; }
 .day { background: #fffefa; margin-bottom: 1.75rem; border: 1px solid var(--line); border-radius: 1.2rem; padding: clamp(1rem, 2.8vw, 2rem); }
 .day-body, .option { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(1rem, 3vw, 2.6rem); }
 .day-header { justify-content: start; flex-wrap: wrap; gap: .9rem; }

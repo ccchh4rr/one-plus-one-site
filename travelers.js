@@ -77,7 +77,9 @@ const travelerProfiles = {
 function weatherMode(weather) {
   if (!weather || weather.error) return "normal";
   const {precip, code} = weather;
-  if (precip >= 50 || (code >= 51 && code <= 67) || (code >= 80 && code <= 99)) return "rain";
+  if (precip >= 50 || (code >= 61 && code <= 67) || (code >= 80 && code <= 99) ||
+      (code >= 71 && code <= 77) || code === 85 || code === 86) return "rain";
+  if (code >= 51 && code <= 57) return "drizzle";
   if (Number.isFinite(weather.max) && weather.max >= 35) return "hot";
   if (Number.isFinite(weather.min) && weather.min <= 3) return "cold";
   return "normal";

@@ -2,6 +2,8 @@ function weatherLabel(code) {
   if (code === 0) return "晴";
   if ([1, 2, 3].includes(code)) return "多云";
   if ([45, 48].includes(code)) return "雾";
+  if (code >= 51 && code <= 57) return "毛毛雨";
+  if (code >= 61 && code <= 67) return "有雨";
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "有雨";
   if ((code >= 71 && code <= 77) || [85, 86].includes(code)) return "有雪";
   if (code >= 95 && code <= 99) return "雷雨";
@@ -13,13 +15,16 @@ function weatherAdvice(entry, stop) {
   if (!entry) return "天气待查询，出发前复核";
   if (entry.outOfRange) return "超出预报范围，临近出发再查";
   if (entry.error) return "天气接口暂时不可用，出发前复核";
+  if (trip && !trip.startDate) return "日期待定，天气仅供参考，确定日期后再调整场馆和时段";
   const mode = weatherMode(entry);
+  if (mode === "drizzle") return "有毛毛雨，保留户外安排，带伞并优先走街巷或檐廊";
   if (mode === "rain") {
     const traits = stop?.choice?.traits || {};
     const kind = traits.show ? "演出" : traits.hotspring ? "温泉" : traits.aquarium ? "海洋馆" :
       traits.indoor_play ? "室内体验" : traits.mall ? "商业街区" : traits.tea ? "茶楼" :
       traits.bookstore ? "书店" : traits.museumLike ? "馆类" : "室内活动";
     if (entry.code >= 95 && entry.code <= 99) return "有雷雨风险，已安排" + kind + "，避开空旷地带";
+    if ((entry.code >= 71 && entry.code <= 77) || entry.code === 85 || entry.code === 86) return "有降雪，已安排" + kind + "，避山湖并留意路面结冰";
     return "有降水风险，已安排" + kind + "，接驳时备好雨具";
   }
   const timing = mode === "cold" || mode === "hot" ? mode : "";
@@ -28,7 +33,8 @@ function weatherAdvice(entry, stop) {
     return weatherWindows[timing].advice + (snow ? "，留意积雪和路面结冰" : "");
   }
   if (timing) return (timing === "hot" ? "高温" : "低温") + "，保留原定室内活动，注意接驳时的体感温度";
-  if (snow) return "留意积雪和路面结冰，出发前核对预警";
+  if (snow) return "留意积雪和路面结冰，避开山地和湖岸并核对预警";
+  if (entry.code >= 51 && entry.code <= 57) return "有毛毛雨，保留户外安排，带伞并优先走街巷或檐廊";
   if (entry.max >= 30) return "偏热，外出注意防晒补水";
   return "出发前留意临时天气预警";
 }
@@ -46,6 +52,7 @@ const cityMap = window.JIANGSU_CITY_MAP;
 const trip = readTrip();
 const weatherByCityDate = new Map();
 let days = [];
+const visitOverrides = new Map();
 
 function makeStops({selectedCities, startDate, endDate}) {
   const dayCount = startDate && endDate ? countTripDays(startDate, endDate) : selectedCities.length;
@@ -86,7 +93,7 @@ function makeDay(stops, index) {
 }
 
 function buildDays() {
-  const schedule = planVisits(makeStops(trip), trip.type, trip.startDate, weatherByCityDate);
+  const schedule = planVisits(makeStops(trip), trip.type, trip.startDate, weatherByCityDate, visitOverrides);
   const byCity = new Map();
   for (const stop of schedule.flat()) {
     if (!byCity.has(stop.city)) byCity.set(stop.city, []);
@@ -117,6 +124,45 @@ function buildDays() {
     stops[0].photos.push(...available);
   }
   return schedule.map(makeDay);
+}
+
+function refreshDays() {
+  days = buildDays();
+  const list = document.querySelector("#itinerary-days");
+  list.replaceChildren(...days.map(showDay));
+  updatePace();
+  showWeather();
+}
+
+function updatePace() {
+  const count = days.reduce((sum, day) => sum + Number(day.stops.some(stop => stop.choice.museum)), 0);
+  const placeCount = days.length - count;
+  const summary = document.querySelector("#pace-summary");
+  summary.textContent = "行程节奏 · 馆类 " + count + " 天 · 其他体验 " + placeCount + " 天";
+  summary.hidden = days.length < 5;
+}
+
+function swapDay(index) {
+  const day = days[index];
+  if (!day || day.cities.length !== 1) return;
+  const stop = day.stops[0];
+  const city = stop.city;
+  const weather = weatherByCityDate.get(city + "|" + day.date);
+  const pool = preferIndoors(weather) ? cityChoices(city, trip.type).wet : cityChoices(city, trip.type).dry;
+  const current = stop.choice.spot;
+  const currentIndex = pool.findIndex(item => item.spot === current);
+  const candidates = [...pool.slice(currentIndex + 1), ...pool.slice(0, currentIndex)]
+    .filter(item => !item.museum);
+  for (const candidate of candidates) {
+    visitOverrides.set(index + "|" + city, candidate.spot);
+    const changed = buildDays();
+    if (changed[index].stops[0].choice.spot === candidate.spot) {
+      refreshDays();
+      return;
+    }
+  }
+  visitOverrides.delete(index + "|" + city);
+  document.querySelector("#site-status").textContent = "暂时没有符合行程限制的替换地点。";
 }
 
 function element(tag, className, text) {
@@ -183,6 +229,13 @@ function showDay(day, index) {
   const header = element("div", "day-header");
   header.append(element("span", "day-no", "第 " + (index + 1) + " 天"),
     element("h2", "", day.cities.join(" → ")), element("span", "date", day.date && formatDate(day.date)));
+  if (day.cities.length === 1) {
+    const swap = element("button", "swap-day", "换一个地点");
+    swap.type = "button";
+    swap.setAttribute("aria-label", "替换第 " + (index + 1) + " 天的地点");
+    swap.addEventListener("click", () => swapDay(index));
+    header.append(swap);
+  }
   const timeline = element("ol", "timeline");
   for (const line of day.activities) {
     const [time, ...description] = line.split("｜");
@@ -323,6 +376,7 @@ function renderTrip() {
   const {selectedCities, origin, type, startDate, endDate} = trip;
   const profile = travelerProfiles[type];
   days = buildDays();
+  updatePace();
   const route = selectedCities.join(" → ");
   document.title = route + " · " + days.length + "天江苏行程";
   document.querySelector("#kicker").textContent = "我的江苏行程　/　" + days.length + " 天";
@@ -332,7 +386,7 @@ function renderTrip() {
   const dates = startDate && endDate ? formatDate(startDate) + (startDate === endDate ? "" : " 至 " + finish) :
     startDate ? formatDate(startDate) + " 出发" : endDate ? formatDate(endDate) + " 返程" : "日期待定";
   const details = [origin && origin + "出发", profile.label, dates,
-    (!startDate || !endDate) && "暂按每城一天安排"].filter(Boolean);
+    (!startDate || !endDate) && "日期未定，暂按每城一天安排，周一闭馆规则与天气时段待日期确定后计算"].filter(Boolean);
   document.querySelector("#details").append(...details.map(detail => element("span", "", detail)));
   document.querySelector("#edit").href = "index.html" + tripHash(trip);
   document.querySelector("#copy").addEventListener("click", copyTrip);
