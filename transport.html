@@ -39,9 +39,9 @@
           <p>下面是按首日安排推算的建议抵达时间。实时车次和航班请以官方查询结果为准。</p>
         </div>
 
-        <div class="mode-switch" role="tablist" aria-label="选择抵达方式">
-          <button class="mode-button" type="button" role="tab" data-mode="train" aria-selected="true">火车</button>
-          <button class="mode-button" type="button" role="tab" data-mode="plane" aria-selected="false">飞机</button>
+        <div class="mode-switch" aria-label="选择抵达方式">
+          <button class="mode-button" type="button" data-mode="train" aria-pressed="true">火车</button>
+          <button class="mode-button" type="button" data-mode="plane" aria-pressed="false">飞机</button>
         </div>
 
         <article class="arrival-card" id="arrival-card" aria-live="polite">
@@ -91,6 +91,8 @@
 
     <footer class="transport-site-footer">游江苏 · 出发前请再次核对车次、航班、景点开放时间和天气</footer>
     <script src="cities-data.js?v=weather1" defer></script>
+    <script src="travelers.js?v=days2" defer></script>
+    <script src="trip.js?v=guides1" defer></script>
     <script src="transport.js?v=weather1" defer></script>
   </body>
 </html>

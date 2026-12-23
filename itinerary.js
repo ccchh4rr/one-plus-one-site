@@ -43,7 +43,7 @@ function weatherText(entry) {
   if (!entry || entry.error) return "天气待出发前复核";
   const label = weatherLabel(entry.code);
   if (entry.current) return Number.isFinite(entry.max) ? label + " 当前" + entry.max + "℃" : label;
-  const temps = Number.isFinite(entry.min) && Number.isFinite(entry.max) ? entry.min + "–" + entry.max + "℃" : "";
+  const temps = Number.isFinite(entry.min) && Number.isFinite(entry.max) ? Math.round(entry.min) + "–" + Math.round(entry.max) + "℃" : "";
   const rain = Number.isFinite(entry.precip) ? "降水概率" + entry.precip + "%" : "";
   return [label, temps, rain].filter(Boolean).join("，");
 }
@@ -390,7 +390,9 @@ function renderTrip() {
   document.querySelector("#details").append(...details.map(detail => element("span", "", detail)));
   document.querySelector("#edit").href = "index.html" + tripHash(trip);
   document.querySelector("#copy").addEventListener("click", copyTrip);
-  document.querySelector("#transport").addEventListener("click", openTransport);
+  const transportLink = document.querySelector("#transport");
+  transportLink.href = "transport.html" + tripHash(trip);
+  transportLink.addEventListener("click", openTransport);
   updateWarning();
   const select = document.querySelector("#day-select");
   days.forEach((day, index) => {

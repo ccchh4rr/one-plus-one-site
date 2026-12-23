@@ -115,6 +115,7 @@ function timedActivities({city, choice, timing}, type) {
   const parts = route ? route.activities
     .filter(line => !/^(提示|早晨|沿水巷步行|晚上|晚间|园内)｜/.test(line))
     .map(line => line.split("｜")[1].replace(/夜景$/, "")) : [choice.spot];
+  if (!parts.length) parts.push(choice.spot || "在市区自由休整");
   const first = parts.shift();
   const indoor = [];
   const outdoor = [];
@@ -160,8 +161,8 @@ function travelerActivities(stops, type) {
       lines.push("出发前｜" + prefix + choice.spot + "，先确认当天演出和余票，再安排出门时间。",
         "看演出｜按票面时间提前到场，午间在附近室内用餐休息，散场后就近返程。");
     } else {
-      const morning = choice.query ? "提前确认附近可预约的地点和时段" :
-        profile.morning || (choice.indoor ? "出发前核对开放时间和预约要求" : "先走主要游览路线");
+      const morning = choice.query ? "查找附近的" + choice.query + "，按当天开放情况选择" :
+        profile.morning || (choice.indoor && ["show", "spring", "craft", "story"].includes(choice.kind) ? "出发前核对开放时间、场次或体验名额" : choice.indoor ? "按营业时间安排到访" : "先走主要游览路线");
       const afternoon = profile.afternoon || (choice.indoor
         ? "在附近室内用餐休息，按开放时间继续体验或返回住处"
         : "就近用餐，按体力继续慢游，提前确认返程交通");

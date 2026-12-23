@@ -51,7 +51,8 @@ function updatePosition() {
     navLinks[active]?.setAttribute("aria-current", "location");
     currentSection = active;
   }
-  const hide = !selectedCities.length || planner.getBoundingClientRect().top < window.innerHeight * 0.65;
+  const generate = document.querySelector("[data-generate-plan]");
+  const hide = !selectedCities.length || (generate && generate.getBoundingClientRect().top < window.innerHeight * 0.65);
   if (selectionBar.hidden !== hide) {
     selectionBar.hidden = hide;
     if (hide) expandSelection(false);
@@ -60,7 +61,7 @@ function updatePosition() {
 
 function syncCities() {
   const count = selectedCities.length;
-  for (const label of counts) label.textContent = "已选 " + count + " 城";
+  for (const label of counts) label.textContent = count ? "已选 " + count + " 城" : (label.closest("#destination-end") ? "先去挑城市" : "已选 0 城");
   routeList.hidden = !count;
   routeEmpty.hidden = count > 0;
   routeList.replaceChildren();
@@ -207,6 +208,10 @@ async function shareCurrentPage() {
   if (view !== "all") {
     shareUrl.searchParams.set("view", view);
     shareUrl.hash = "destinations";
+  }
+  if (selectedCities.length) {
+    shareUrl.searchParams.delete("view");
+    shareUrl.hash = tripHash({selectedCities, type: selectedTravelers().type, origin: originCity.value.trim(), startDate: tripStart.value, endDate: tripEnd.value});
   }
   const shareData = { title: "游江苏 · 下一程，到江苏", text: "看看江苏的古城、园林、湖山和海岸，挑一座心动的城。", url: shareUrl.href };
   if (navigator.share) {
@@ -356,7 +361,7 @@ function restoreTrip() {
   tripEnd.min = trip.startDate || today;
   tripEnd.value = trip.endDate;
   travelerOptions.querySelector('input[value="' + trip.type + '"]').checked = true;
-  document.querySelector("#planner").scrollIntoView({behavior: "instant"});
+  announce("已恢复你选择的 " + trip.selectedCities.length + " 城，可继续规划或生成行程。");
 }
 initFood();
 restoreTrip();

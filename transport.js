@@ -13,7 +13,9 @@ const timingList = document.querySelector("#timing-list");
 const modeButtons = [...document.querySelectorAll("[data-mode]")];
 const cityMap = window.JIANGSU_CITY_MAP;
 function readPlan() { try { return JSON.parse(sessionStorage.getItem(planStorageKey) || "null"); } catch { return null; } }
-const plan = readPlan();
+const storedPlan = readPlan();
+const sharedTrip = typeof readTrip === "function" ? readTrip() : null;
+const plan = sharedTrip ? {...sharedTrip, days: storedPlan?.days || [], travelers: storedPlan?.travelers || travelerProfiles[sharedTrip.type]?.label, transferTip: storedPlan?.transferTip || travelerProfiles[sharedTrip.type]?.transfer} : storedPlan;
 const selectedCities = Array.isArray(plan?.selectedCities) ? plan.selectedCities : [];
 const firstCity = selectedCities[0] || null;
 function formatDate(value) { if (!value) return "日期待定"; const [y, m, d] = value.split("-").map(Number); return `${y}年${m}月${d}日`; }
@@ -90,7 +92,7 @@ function renderTimingAdvice() {
   selectedCities.forEach((city) => { if (["盐城", "连云港", "淮安", "泰州"].includes(city)) advice.push(`${city}有湿地、滨海或郊区景点，建议把远距离景点单独安排一天，并核对天气和开放公告。`); });
   advice.forEach((text) => { const item = document.createElement("li"); item.textContent = text; timingList.append(item); });
 }
-modeButtons.forEach((button) => button.addEventListener("click", () => { modeButtons.forEach((item) => item.setAttribute("aria-selected", String(item === button))); renderArrival(button.dataset.mode); }));
+modeButtons.forEach((button) => button.addEventListener("click", () => { modeButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button))); renderArrival(button.dataset.mode); }));
 renderSummary(); renderArrival("train"); renderDistances(); renderTimingAdvice();
 
 if (plan?.tripHash?.startsWith("#cities=")) {

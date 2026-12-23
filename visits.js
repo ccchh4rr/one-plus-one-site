@@ -243,17 +243,19 @@ const rainyActivities = [
 
 function indoorOptions(city, type) {
   const family = type === "kids" || type === "family";
-  const local = indoorIdeas[city].filter(([kind]) => family || kind !== "play").map(([kind, spot, query]) => ({
-    spot, kind, traits: venueTraits(spot, kind), museum: venueTraits(spot, kind).museumLike, keys: [spot], indoor: true, tip: placeTip(spot, true, kind),
-    query: query || (["craft", "story", "tea", "play"].includes(kind) || spot === "书店咖啡" ? spot : "")
-  }));
+  const local = indoorIdeas[city].filter(([kind]) => family || kind !== "play").map(([kind, spot]) => {
+    const labels = {aquarium:"室内海洋馆", craft:"室内非遗或手作体验", show:"剧场演出", spring:"室内温泉", book:"书店或咖啡馆", mall:"室内商业街区", story:"评弹或地方戏书场", tea:"本地茶楼"};
+    const category = labels[kind] || "室内体验";
+    const display = city + "附近的" + category;
+    return {spot: display, kind, traits: venueTraits(display, kind), museum: venueTraits(display, kind).museumLike, keys: [display], indoor: true, tip: experienceTips[kind] || placeTip(display, true, kind), query: city + " " + category};
+  });
   const favored = family ? ["aquarium", "snow", "craft", "play"] :
     type === "seniors" ? ["story", "show", "tea"] : [];
   local.sort((a,b) => Number(favored.includes(b.kind)) - Number(favored.includes(a.kind)));
   const extra = rainyActivities.map(([spot, tip]) => ({
     spot, keys: [spot], indoor: true, kind: tip === "sport" ? "sport" : "activity",
     traits: venueTraits(spot, tip === "sport" ? "sport" : "activity"), museum: venueTraits(spot, tip === "sport" ? "sport" : "activity").museumLike,
-    query: spot, tip: tip === "sport" ? experienceTips.sport : tip
+    query: spot, tip: tip === "sport" ? "作为自由休整备选，可按兴趣选择附近场地，不作为当天主要景点。" + experienceTips.sport : tip
   }));
   if (!local.some(item => item.kind === "book")) {
     extra.unshift({spot: "书店咖啡", keys: ["书店咖啡"], indoor: true, kind: "book", query: "书店咖啡", tip: experienceTips.book});
