@@ -604,6 +604,18 @@
               </div>
               <p id="traveler-hint" aria-live="polite">按常规节奏游览。选择出行人群后，行程会随之调整。</p>
             </fieldset>
+            <div class="trip-details">
+              <label class="trip-field" for="age-band">主要同行年龄段
+                <select id="age-band" name="age-band">
+                  <option value="">不指定</option><option value="child">儿童（12岁以下）</option><option value="teen">青少年（12–17岁）</option><option value="adult">成年人（18–59岁）</option><option value="senior">长者（60岁及以上）</option>
+                </select>
+              </label>
+              <label class="trip-field" for="trip-purpose">这次旅行主要想做什么？
+                <select id="trip-purpose" name="trip-purpose">
+                  <option value="">综合体验</option><option value="culture">历史文化</option><option value="nature">自然山水</option><option value="food">美食探索</option><option value="family">亲子互动</option><option value="relax">休闲放松</option><option value="photo">拍照打卡</option>
+                </select>
+              </label>
+            </div>
             <div class="weather-summary" id="weather-summary" aria-live="polite">生成后会查各城天气。预报有降水风险时优先室内，高低温时调整户外时段。</div>
             <div class="trip-details">
               <label class="trip-field" for="origin-city">

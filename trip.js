@@ -19,13 +19,15 @@ function addDays(dateString, dayOffset) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 }
 
-function tripHash({selectedCities, type, origin, startDate, endDate}) {
+function tripHash({selectedCities, type, origin, startDate, endDate, ageBand = "", purpose = ""}) {
   const params = new URLSearchParams();
   params.set("cities", selectedCities.join(","));
   if (origin) params.set("from", origin);
   if (type !== "any") params.set("party", type);
   if (startDate) params.set("start", startDate);
   if (endDate) params.set("end", endDate);
+  if (ageBand) params.set("age", ageBand);
+  if (purpose) params.set("purpose", purpose);
   return "#" + params;
 }
 
@@ -41,7 +43,11 @@ function readTrip() {
     if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || addDays(date, 0) !== date)) return null;
   }
   if (startDate && endDate && (startDate > endDate || countTripDays(startDate, endDate) > 31)) return null;
-  return {selectedCities, type, origin: (params.get("from") || "").slice(0, 30), startDate, endDate};
+  const ageBand = params.get("age") || "";
+  const purpose = params.get("purpose") || "";
+  if (ageBand && !["child", "teen", "adult", "senior"].includes(ageBand)) return null;
+  if (purpose && !["culture", "nature", "food", "family", "relax", "photo"].includes(purpose)) return null;
+  return {selectedCities, type, origin: (params.get("from") || "").slice(0, 30), startDate, endDate, ageBand, purpose};
 }
 
 function cityGuide({title, text, source}, prefix = "") {

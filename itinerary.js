@@ -93,7 +93,7 @@ function makeDay(stops, index) {
 }
 
 function buildDays() {
-  const schedule = planVisits(makeStops(trip), trip.type, trip.startDate, weatherByCityDate, visitOverrides);
+  const schedule = planVisits(makeStops(trip), trip.type, trip.startDate, weatherByCityDate, visitOverrides, trip);
   const byCity = new Map();
   for (const stop of schedule.flat()) {
     if (!byCity.has(stop.city)) byCity.set(stop.city, []);
@@ -386,6 +386,8 @@ function renderTrip() {
   const dates = startDate && endDate ? formatDate(startDate) + (startDate === endDate ? "" : " 至 " + finish) :
     startDate ? formatDate(startDate) + " 出发" : endDate ? formatDate(endDate) + " 返程" : "日期待定";
   const details = [origin && origin + "出发", profile.label, dates,
+    trip.ageBand && "主要同行年龄段：" + ({child:"儿童", teen:"青少年", adult:"成年人", senior:"长者"}[trip.ageBand]),
+    trip.purpose && "旅行目的：" + ({culture:"历史文化", nature:"自然山水", food:"美食探索", family:"亲子互动", relax:"休闲放松", photo:"拍照打卡"}[trip.purpose]),
     (!startDate || !endDate) && "日期未定，暂按每城一天安排，周一闭馆规则与天气时段待日期确定后计算"].filter(Boolean);
   document.querySelector("#details").append(...details.map(detail => element("span", "", detail)));
   document.querySelector("#edit").href = "index.html" + tripHash(trip);

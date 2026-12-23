@@ -6,6 +6,8 @@ const routeEmpty = document.querySelector("#route-empty");
 const originCity = document.querySelector("#origin-city");
 const tripStart = document.querySelector("#trip-start");
 const tripEnd = document.querySelector("#trip-end");
+const ageBand = document.querySelector("#age-band");
+const tripPurpose = document.querySelector("#trip-purpose");
 const foodCityList = document.querySelector(".food-city-list");
 const foodPanel = document.querySelector("#food-panel");
 const selectedCities = [];
@@ -98,6 +100,8 @@ function updateRoute() {
   if (travelerHint.textContent !== travelers.hint) travelerHint.textContent = travelers.hint;
   const details = [];
   if (travelers.label) details.push("出行人群：" + travelers.label);
+  if (ageBand.value) details.push("年龄段：" + ageBand.selectedOptions[0].textContent);
+  if (tripPurpose.value) details.push("旅行目的：" + tripPurpose.selectedOptions[0].textContent);
   if (originCity.value.trim()) details.push(`来程城市：${originCity.value.trim()}`);
   if (tripStart.value && tripEnd.value) details.push(`${formatDate(tripStart.value)} 至 ${formatDate(tripEnd.value)}，共${countTripDays(tripStart.value, tripEnd.value)}天`); else if (tripStart.value) details.push(`${formatDate(tripStart.value)}出发，返程日期待定`); else if (tripEnd.value) details.push(`返程日期：${formatDate(tripEnd.value)}（出发日期待定）`);
   const note = document.querySelector("#plan-note"); note.textContent = details.length && selectedCities.length ? details.join(" · ") : selectedCities.length ? "城市顺序已选好。填写来程城市和日期后，也会一并写进分享草稿。" : "选择城市后，可复制行程草稿并分享。";
@@ -211,7 +215,7 @@ async function shareCurrentPage() {
   }
   if (selectedCities.length) {
     shareUrl.searchParams.delete("view");
-    shareUrl.hash = tripHash({selectedCities, type: selectedTravelers().type, origin: originCity.value.trim(), startDate: tripStart.value, endDate: tripEnd.value});
+    shareUrl.hash = tripHash({selectedCities, type: selectedTravelers().type, origin: originCity.value.trim(), startDate: tripStart.value, endDate: tripEnd.value, ageBand: ageBand.value, purpose: tripPurpose.value});
   }
   const shareData = { title: "游江苏 · 下一程，到江苏", text: "看看江苏的古城、园林、湖山和海岸，挑一座心动的城。", url: shareUrl.href };
   if (navigator.share) {
@@ -321,6 +325,8 @@ if ("IntersectionObserver" in window) {
 }
 cityButtons.forEach((button) => button.addEventListener("click", () => toggleCity(button.dataset.cityChoice || button.dataset.addCity)));
 travelerOptions.addEventListener("change", updateRoute);
+ageBand.addEventListener("change", updateRoute);
+tripPurpose.addEventListener("change", updateRoute);
 originCity.addEventListener("input", updateRoute);
 tripStart.addEventListener("change", () => { if (tripStart.value < today) { tripStart.value = ""; announce("请选择今天或之后的出发日期。"); } tripEnd.min = tripStart.value || today; if (tripEnd.value && tripEnd.value < tripEnd.min) tripEnd.value = ""; updateRoute(); });
 tripEnd.addEventListener("change", () => { tripEnd.min = tripStart.value || today; if (tripEnd.value && tripEnd.value < tripEnd.min) { tripEnd.value = ""; announce("返程日期不能早于出发日期，请重新选择。"); } updateRoute(); });
@@ -341,7 +347,7 @@ function openPlan() {
   }
   const hash = tripHash({
     selectedCities, type: selectedTravelers().type, origin: originCity.value.trim(),
-    startDate: tripStart.value, endDate: tripEnd.value,
+    startDate: tripStart.value, endDate: tripEnd.value, ageBand: ageBand.value, purpose: tripPurpose.value,
   });
   history.replaceState(null, "", hash);
   location.assign("itinerary.html" + hash);
@@ -351,6 +357,8 @@ document.querySelectorAll("[data-share-site]").forEach((button) => button.addEve
 document.querySelector("#share-plan").addEventListener("click", async () => { if (!selectedCities.length) { announce("先选一座想去的城市，再分享行程。"); document.querySelector("[data-city-choice]").focus(); return; } const lines = ["我的江苏旅行草稿"];
   const { label } = selectedTravelers();
   if (label) lines.push("出行人群：" + label);
+  if (ageBand.value) lines.push("主要同行年龄段：" + ageBand.selectedOptions[0].textContent);
+  if (tripPurpose.value) lines.push("旅行目的：" + tripPurpose.selectedOptions[0].textContent);
   if (originCity.value.trim()) lines.push(`来程城市：${originCity.value.trim()}`); if (tripStart.value && tripEnd.value) lines.push(`出游日期：${formatDate(tripStart.value)} 至 ${formatDate(tripEnd.value)}（共${countTripDays(tripStart.value, tripEnd.value)}天）`); else { if (tripStart.value) lines.push(`出发日期：${formatDate(tripStart.value)}`); if (tripEnd.value) lines.push(`返程日期：${formatDate(tripEnd.value)}`); } lines.push(`游玩城市：${selectedCities.join(" → ")}`, `参考网站：${siteUrl}`); const draft = lines.join("\n"); if (await copyOrPrompt(draft)) announce("旅行草稿已复制，可以分享给同行的朋友。"); else openManualCopy(draft); });
 function restoreTrip() {
   const trip = readTrip();
@@ -360,6 +368,8 @@ function restoreTrip() {
   tripStart.value = trip.startDate;
   tripEnd.min = trip.startDate || today;
   tripEnd.value = trip.endDate;
+  ageBand.value = trip.ageBand || "";
+  tripPurpose.value = trip.purpose || "";
   travelerOptions.querySelector('input[value="' + trip.type + '"]').checked = true;
   announce("已恢复你选择的 " + trip.selectedCities.length + " 城，可继续规划或生成行程。");
 }

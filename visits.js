@@ -290,7 +290,7 @@ function venueTraits(venue = "", kind = "") {
   return traits;
 }
 
-function cityChoices(city, type) {
+function cityChoices(city, type, purpose = "", ageBand = "") {
   const places = cityOutings[city];
   const categories = ["stroll", "explore", "street", "indoor"];
   const main = [];
@@ -329,6 +329,28 @@ function cityChoices(city, type) {
   const venues = [...main.filter(item => item.indoor), ...museums];
   wet.push(...local, ...extra);
   wet.push(...venues, ...reserve);
+  const matches = {
+    culture: /古|寺|园林|街|故居|文化|博物|遗址|历史|书场|评弹|戏/,
+    nature: /湖|山|湿地|海|森林|岛|园|步道|湾|动物园/,
+    food: /街|早茶|茶楼|美食|夜市|老街/,
+    family: /动物园|乐园|海洋|亲子|手作|体验|湖|公园/,
+    relax: /湖|园|茶楼|书店|街|温泉|公园|慢游/,
+    photo: /古镇|园林|湖|海|山|夜景|街|花|桥|湿地/
+  }[purpose];
+  if (matches) {
+    const score = item => matches.test(item.spot + " " + item.keys.join(" ")) ? 1 : 0;
+    dry.sort((a, b) => score(b) - score(a));
+    wet.sort((a, b) => score(b) - score(a));
+  }
+  if (ageBand === "child" || ageBand === "teen") {
+    const activity = /动物园|乐园|体验|手作|海洋|湖|森林/;
+    dry.sort((a, b) => Number(activity.test(b.spot)) - Number(activity.test(a.spot)));
+    wet.sort((a, b) => Number(activity.test(b.spot)) - Number(activity.test(a.spot)));
+  } else if (ageBand === "senior") {
+    const gentle = /街|园|湖|茶楼|书店|书场|评弹|慢游/;
+    dry.sort((a, b) => Number(gentle.test(b.spot)) - Number(gentle.test(a.spot)));
+    wet.sort((a, b) => Number(gentle.test(b.spot)) - Number(gentle.test(a.spot)));
+  }
   return {dry, wet};
 }
 
@@ -340,7 +362,7 @@ function seasonalTip(date) {
   return "冬日挑向阳背风的路段，遇到结冰路面及时折返。";
 }
 
-function planVisits(stopsByDay, type, startDate, forecast, overrides = new Map()) {
+function planVisits(stopsByDay, type, startDate, forecast, overrides = new Map(), preferences = {}) {
   const schedule = stopsByDay.map(() => []);
   const byCity = new Map();
   const quota = Math.floor(schedule.length / 3);
@@ -352,7 +374,7 @@ function planVisits(stopsByDay, type, startDate, forecast, overrides = new Map()
     const monday = new Date(date + "T00:00:00Z").getUTCDay() === 1;
     for (const {city, visitIndex} of stops) {
       if (!byCity.has(city)) {
-        byCity.set(city, {options: cityChoices(city, type), used: new Set(), lastMuseum: -Infinity});
+        byCity.set(city, {options: cityChoices(city, type, preferences.purpose, preferences.ageBand), used: new Set(), lastMuseum: -Infinity});
       }
       const state = byCity.get(city);
       const weather = startDate ? forecast.get(city + "|" + date) : undefined;
